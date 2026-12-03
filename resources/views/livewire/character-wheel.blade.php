@@ -1,6 +1,6 @@
 <div
     class="space-y-6"
-    @if(! $isAdmin && $spinCharges < $maxCharges) wire:poll.10s="refreshState" @endif
+    @if(! $isAdmin && ! $isSpinning && $spinCharges < $maxCharges) wire:poll.10s="refreshState" @endif
 >
     {{-- Notification Codex --}}
     @if ($notification)
@@ -199,8 +199,9 @@
                                     this.interval = setInterval(() => {
                                         if (this.remaining > 0) {
                                             this.remaining--;
-                                        } else {
+                                        } else if (!this.$wire?.isSpinning) {
                                             clearInterval(this.interval);
+                                            this.interval = null;
                                             $wire.call('refreshState');
                                         }
                                     }, 1000);
@@ -238,17 +239,13 @@
 
     {{-- Scène Principale : Volvelle 3 Anneaux (gauche) + Rituel & Carte Universelle (droite) --}}
     <div
-        x-data="codexVolvelle({
-            wheels: @js($this->wheels),
-            icons: @js($this->volvelleIcons),
-            pigments: @js($this->volvellePigments),
-            initialRotations: @js($wheelRotations),
-            initialSteps: @js($initialSteps),
-        })"
+        x-data="codexVolvelle()"
         class="invocation-grid"
     >
         {{-- Colonne Gauche : Volvelle SVG 3 Anneaux + Sceau Central + Ticket d'Urgence --}}
         <div class="volvelle-column">
+            <script type="application/json" x-ref="bootConfig" wire:ignore>@json($volvelleBootConfig)</script>
+
             <div class="volvelle-stage">
                 <svg class="volvelle-pointer" viewBox="0 0 32 40" aria-hidden="true">
                     <polygon points="16,38 3,6 16,13 29,6" fill="#C49A3A" stroke="#3B2A10" stroke-width="1.8"/>
@@ -385,9 +382,9 @@
                 </li>
             </ol>
 
-            <div class="ritual-stage" aria-live="polite">
+            <div class="ritual-stage" x-ref="ritualStage" aria-live="polite">
                 @if ($revealedCharacter && ! $isSpinning)
-                    <div class="w-full flex flex-col items-center gap-4">
+                    <div class="w-full flex flex-col items-center gap-3.5 folio-reveal-arrive">
                         <span class="px-3.5 py-1 rounded-full bg-brass/20 border border-brass-dark/45 font-display text-xs font-bold uppercase tracking-wider text-brass-dark">
                             Finalisez le tirage ci-dessous
                         </span>
@@ -399,7 +396,7 @@
                             folioKey="wheel-reveal-{{ $revealedCharacter['id'] }}"
                         />
 
-                        {{-- Wrapper Externe : Actions Garder / Recycler --}}
+                        {{-- Wrapper Externe : Actions Garder / Recycler & Indice Flip --}}
                         <div class="flex flex-wrap items-center justify-center gap-3 w-full max-w-[316px]">
                             <button
                                 type="button"
@@ -420,30 +417,212 @@
                                 <span wire:loading wire:target="recycleCharacter">Recyclage...</span>
                             </button>
                         </div>
+
+                        <p class="text-xs font-body italic text-ink-muted text-center">
+                            Cliquez sur la carte pour la retourner et voir ses stats &amp; capacités.
+                        </p>
                     </div>
                 @elseif ($isSpinning)
-                    <div
-                        wire:key="volvelle-spinning-guard-{{ $wheelRotations['power'] }}"
-                        x-data="{
-                            fallbackTimer: null,
-                            init() {
-                                this.fallbackTimer = setTimeout(() => {
-                                    $wire.call('finishSpin');
-                                }, 5600);
-                            },
-                            destroy() {
-                                if (this.fallbackTimer) clearTimeout(this.fallbackTimer);
-                            }
-                        }"
-                        class="ritual-idle"
-                    >
-                        <svg class="ritual-idle-emblem animate-spin-slow" viewBox="0 0 120 120" aria-hidden="true">
-                            <circle cx="60" cy="60" r="50" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4"/>
-                            <circle cx="60" cy="60" r="34" fill="none" stroke="currentColor" stroke-width="1.2"/>
-                            <polygon points="60,14 68,52 106,60 68,68 60,106 52,68 14,60 52,52" fill="none" stroke="currentColor" stroke-width="1.3"/>
-                        </svg>
-                        <p class="ritual-cue">Les roues tournent...</p>
-                        <p class="text-sm text-ink-sepia italic">L'encre et les sceaux gravent votre combattant.</p>
+                    <div class="w-full flex flex-col items-center gap-3.5">
+                        <span
+                            class="px-3.5 py-1 rounded-full bg-brass/20 border border-brass-dark/45 font-display text-xs font-bold uppercase tracking-wider text-brass-dark transition-colors duration-300"
+                            x-text="assemblyStatusLabel()"
+                        >
+                            Les roues tournent...
+                        </span>
+
+                        {{-- Folio d'Incantation : assemblage progressif 316×440 avant bascule sur <x-folio-card> --}}
+                        <div
+                            class="incantation-folio"
+                            :data-rarity="assembly.showRarity && assembly.reveal?.rarity ? assembly.reveal.rarity.key : 'pending'"
+                            :class="{
+                                'is-phase-race': assembly.showRace,
+                                'is-phase-weapon': assembly.showWeapon,
+                                'is-phase-power': assembly.showPower,
+                                'is-climax': assembly.showRarity,
+                                'is-lucky-spin': Boolean(assembly.reveal?.is_lucky_spin),
+                                'is-impact-pulse': assembly.impactPulse,
+                                'is-rarity-shake': assembly.rarityShake,
+                            }"
+                            :style="assembly.showPower && assembly.reveal?.power ? '--incant-power:' + assembly.reveal.power.pigment_hex + '; --incant-power-soft:' + assembly.reveal.power.pigment_soft : ''"
+                        >
+                            <div class="incantation-folio-face">
+                                {{-- En-tête mystère + Flash Synergie --}}
+                                <div class="folio-head">
+                                    <div class="folio-title-block">
+                                        <span class="incant-title-mystery" x-text="assembly.showRarity ? 'Scellement...' : 'Incantation...'">Incantation...</span>
+                                        <span
+                                            x-show="assembly.showPower && (assembly.reveal?.synergy?.count || 0) > 0"
+                                            x-cloak
+                                            class="syn-seal-badge incant-syn-flash"
+                                            :class="{ 'is-unstable': Boolean(assembly.reveal?.synergy?.has_unstable) }"
+                                            aria-hidden="true"
+                                        >
+                                            <span x-text="assembly.reveal?.synergy?.has_unstable ? '⚡' : '✦'">✦</span>
+                                            <small
+                                                x-show="(assembly.reveal?.synergy?.count || 0) > 1"
+                                                class="syn-seal-count tabular-nums"
+                                                x-text="assembly.reveal?.synergy?.count"
+                                            ></small>
+                                        </span>
+                                    </div>
+                                    <span class="power-medallion incant-score-mystery tabular-nums" aria-hidden="true">?</span>
+                                </div>
+
+                                {{-- Cadre Portrait Miroir (196×196) : Assemblage Calques & Particules --}}
+                                <div class="codex-portrait-frame incant-portrait">
+                                    <div class="incant-rune-ring" :class="{ 'is-dimmed': assembly.showRace }" aria-hidden="true">
+                                        <svg viewBox="0 0 180 180">
+                                            <circle cx="90" cy="90" r="82" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 5"/>
+                                            <circle cx="90" cy="90" r="64" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 4"/>
+                                            <polygon points="90,12 100,76 164,90 100,104 90,168 80,104 16,90 80,76" fill="none" stroke="currentColor" stroke-width="1.1"/>
+                                        </svg>
+                                    </div>
+
+                                    {{-- Sigil de Pouvoir en filigrane (Étape 3) --}}
+                                    <div
+                                        x-show="assembly.showPower"
+                                        x-cloak
+                                        class="incant-sigil-slot"
+                                        x-html="assemblyPowerSigilHtml()"
+                                    ></div>
+
+                                    {{-- Estampille discrète Super Spin --}}
+                                    <span
+                                        x-show="Boolean(assembly.reveal?.is_lucky_spin)"
+                                        x-cloak
+                                        class="folio-lucky-mark incant-lucky-pulse"
+                                        aria-hidden="true"
+                                    >
+                                        <svg viewBox="0 0 20 20">
+                                            <path d="M10 1.5 L12.1 7.9 L18.5 10 L12.1 12.1 L10 18.5 L7.9 12.1 L1.5 10 L7.9 7.9 Z" fill="currentColor"/>
+                                        </svg>
+                                    </span>
+
+                                    {{-- Assemblage Paper Doll (quand la race a son portrait WebP) --}}
+                                    <div
+                                        x-show="Boolean(assembly.reveal?.layers?.has_portrait)"
+                                        x-cloak
+                                        class="codex-doll"
+                                        :class="{ 'is-contrast-halo': assembly.showPower && Boolean(assembly.reveal?.layers?.is_pale_aura) }"
+                                        :style="{ '--halo-pigment': assembly.reveal?.power?.pigment_soft || 'rgba(184, 146, 58, 0.18)' }"
+                                    >
+                                        <div class="codex-doll-halo incant-halo" :class="{ 'is-bloom': assembly.showPower }"></div>
+
+                                        <img
+                                            x-show="assembly.showRace && Boolean(assembly.reveal?.layers?.race)"
+                                            :src="assembly.reveal?.layers?.race || ''"
+                                            class="codex-doll-layer codex-doll-layer--race incant-layer-race"
+                                            alt=""
+                                        >
+
+                                        <img
+                                            x-show="assembly.showWeapon && Boolean(assembly.reveal?.layers?.base_weapon)"
+                                            :src="assembly.reveal?.layers?.base_weapon || ''"
+                                            class="codex-doll-layer codex-doll-layer--weapon incant-layer-weapon"
+                                            :class="{ 'is-dissolving': assembly.weaponDissolved }"
+                                            alt=""
+                                        >
+
+                                        <div
+                                            x-show="assembly.showWeapon && !assembly.reveal?.layers?.base_weapon && !assembly.showPower"
+                                            x-cloak
+                                            class="incant-weapon-glyph"
+                                            x-html="assembly.reveal?.weapon ? stepIconHtml('weapons', assembly.reveal.weapon.id, assembly.reveal.weapon.name) : ''"
+                                        ></div>
+
+                                        <img
+                                            x-show="assembly.showPower && Boolean(assembly.reveal?.layers?.aura)"
+                                            :src="assembly.reveal?.layers?.aura || ''"
+                                            class="codex-doll-layer codex-doll-layer--aura incant-layer-aura"
+                                            :class="{
+                                                'is-pale-aura': Boolean(assembly.reveal?.layers?.is_pale_aura),
+                                                'is-teleport-aura': Boolean(assembly.reveal?.layers?.is_teleportation_aura),
+                                                'is-invis-reveal': Boolean(assembly.reveal?.layers?.is_invisibility),
+                                            }"
+                                            alt=""
+                                        >
+                                    </div>
+
+                                    {{-- Repli Blason Héraldique (race sans portrait WebP) --}}
+                                    <div
+                                        x-show="assembly.showRace && assembly.reveal && !assembly.reveal.layers?.has_portrait"
+                                        x-cloak
+                                        class="heraldic-blason incant-layer-race"
+                                    >
+                                        <span class="heraldic-initial" x-text="assembly.reveal?.race?.initial || '?'">?</span>
+                                        <span
+                                            class="heraldic-rune inline-flex items-center justify-center"
+                                            x-html="assembly.reveal?.race ? stepIconHtml('races', assembly.reveal.race.id, assembly.reveal.race.name) : ''"
+                                        ></span>
+                                    </div>
+
+                                    {{-- Calque VFX : ondes, trait de forge & étincelles (protégé wire:ignore) --}}
+                                    <div class="incant-vfx-layer" x-ref="incantVfx" wire:ignore aria-hidden="true"></div>
+                                </div>
+
+                                {{-- 3 Pastilles-Traits qui se tamponnent à chaque roue --}}
+                                <div class="folio-pills" aria-label="Assemblage des attributs">
+                                    <span class="trait-pill incant-pill" :class="{ 'is-stamped': assembly.showRace }">
+                                        <span class="trait-pill-icon inline-flex items-center justify-center" x-html="assembly.showRace && assembly.reveal?.race ? stepIconHtml('races', assembly.reveal.race.id, assembly.reveal.race.name) : '·'">·</span>
+                                        <span x-text="assembly.showRace && assembly.reveal?.race ? assembly.reveal.race.name : 'Race'">Race</span>
+                                    </span>
+
+                                    <span class="trait-pill incant-pill" :class="{ 'is-stamped': assembly.showWeapon }">
+                                        <span class="trait-pill-icon inline-flex items-center justify-center" x-html="assembly.showWeapon && assembly.reveal?.weapon ? stepIconHtml('weapons', assembly.reveal.weapon.id, assembly.reveal.weapon.name) : '·'">·</span>
+                                        <span x-text="assembly.showWeapon && assembly.reveal?.weapon ? assembly.reveal.weapon.name : 'Arme'">Arme</span>
+                                    </span>
+
+                                    <span
+                                        class="trait-pill trait-pill--power incant-pill"
+                                        :class="{ 'is-stamped': assembly.showPower }"
+                                        :style="assembly.showPower && assembly.reveal?.power ? '--power-hex:' + assembly.reveal.power.pigment_hex : ''"
+                                    >
+                                        <span class="trait-pill-icon inline-flex items-center justify-center" x-html="assembly.showPower && assembly.reveal?.power ? stepIconHtml('powers', assembly.reveal.power.id, assembly.reveal.power.name) : '·'">·</span>
+                                        <span x-text="assembly.showPower && assembly.reveal?.power ? assembly.reveal.power.name : 'Pouvoir'">Pouvoir</span>
+                                    </span>
+                                </div>
+
+                                {{-- Pied Rareté : neutre durant les 3 roues, scellé au Climax Final --}}
+                                <div class="folio-foot folio-foot--front">
+                                    <template x-if="assembly.showRarity && assembly.reveal?.rarity">
+                                        <span
+                                            class="rarity-seal-pill wax-stamp-drop"
+                                            :style="{ '--seal-hex': assembly.reveal.rarity.seal_hex }"
+                                        >
+                                            <span class="rarity-wax-dot" aria-hidden="true"></span>
+                                            <span x-text="assembly.reveal.rarity.label"></span>
+                                        </span>
+                                    </template>
+
+                                    <span
+                                        x-show="!assembly.showRarity"
+                                        class="incant-rarity-pending"
+                                    >
+                                        <span class="incant-pending-dot" aria-hidden="true"></span>
+                                        <span>Rareté scellée...</span>
+                                    </span>
+                                </div>
+
+                                <div class="incant-climax-veil" aria-hidden="true"></div>
+                            </div>
+                        </div>
+
+                        {{-- Zone Basse Réservée (hauteur miroir de Garder/Recycler) : Bouton Discret Passer --}}
+                        <div class="flex items-center justify-center w-full max-w-[316px] min-h-[42px]">
+                            <button
+                                type="button"
+                                x-on:click="skipSequence()"
+                                class="btn-cartouche btn-cartouche--sm"
+                                title="Passer l'animation et dévoiler immédiatement la carte"
+                            >
+                                Passer ⏭
+                            </button>
+                        </div>
+
+                        <p class="text-xs font-body italic text-ink-muted text-center">
+                            L'encre et les sceaux gravent votre combattant...
+                        </p>
                     </div>
                 @else
                     <div class="ritual-idle">

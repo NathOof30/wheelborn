@@ -19,12 +19,11 @@ class PaperDollTest extends TestCase
 
     public function test_paper_doll_resolves_existing_assets_correctly(): void
     {
-        // 1. Races illustrées existantes (Human, Elf, Golem, Vampire)
-        $this->assertEquals('images/characters/races/human.webp', PaperDollService::getRaceAsset('human'));
-        $this->assertEquals('images/characters/races/elf.webp', PaperDollService::getRaceAsset('elf'));
-        $this->assertEquals('images/characters/races/golem.webp', PaperDollService::getRaceAsset('golem'));
-        $this->assertEquals('images/characters/races/vampire.webp', PaperDollService::getRaceAsset('vampire'));
-        $this->assertNull(PaperDollService::getRaceAsset('demon'));
+        // 1. Races illustrées existantes (les 8 races jouables ont leur .webp)
+        foreach (['human', 'elf', 'demon', 'robot', 'mutant', 'golem', 'vampire', 'alien'] as $raceId) {
+            $this->assertEquals("images/characters/races/{$raceId}.webp", PaperDollService::getRaceAsset($raceId));
+        }
+        $this->assertNull(PaperDollService::getRaceAsset('orc'));
 
         // 2. Armes existantes (Sword, Staff, Bow, Dagger, Hammer, Spear, Grimoire)
         $this->assertEquals('images/characters/weapons/sword.webp', PaperDollService::getWeaponAsset('sword'));
@@ -41,9 +40,9 @@ class PaperDollTest extends TestCase
         $this->assertEquals('images/characters/weapons/bow.webp', PaperDollService::getWeaponAsset('arc'));
         $this->assertEquals('images/characters/weapons/dagger.webp', PaperDollService::getWeaponAsset('dague'));
 
-        // 3. Armes non dessinées (gun / pistolet) renvoient null
-        $this->assertNull(PaperDollService::getWeaponAsset('gun'));
-        $this->assertNull(PaperDollService::getWeaponAsset('pistolet'));
+        // 3. Armes non dessinées renvoient null
+        $this->assertNull(PaperDollService::getWeaponAsset('flail'));
+        $this->assertNull(PaperDollService::getWeaponAsset('fleau'));
 
         // 4. Auras élémentaires d'armes (Les 8 auras de l'Épée existent : Fire, Ice, Lightning, Poison, Gravity, Regeneration, Teleportation, Invisibility)
         $this->assertEquals('images/characters/weapons/sword_auras/sword_fire.webp', PaperDollService::getAuraAsset('sword', 'fire'));
@@ -74,15 +73,16 @@ class PaperDollTest extends TestCase
         $this->assertEquals('images/characters/weapons/bow_auras/bow_fire.webp', PaperDollService::getAuraAsset('bow', 'fire'));
         $this->assertEquals('images/characters/weapons/bow_auras/bow_regeneration.webp', PaperDollService::getAuraAsset('bow', 'regeneration'));
 
-        // Auras non encore dessinées renvoient null (ex: gun + gravity)
-        $this->assertNull(PaperDollService::getAuraAsset('gun', 'gravity'));
+        // Auras du Pistolet (Gun) et arme inexistante renvoient respectivement l'asset et null
+        $this->assertEquals('images/characters/weapons/gun_auras/gun_gravity.webp', PaperDollService::getAuraAsset('gun', 'gravity'));
+        $this->assertNull(PaperDollService::getAuraAsset('flail', 'gravity'));
 
         // 5. Détection des calques visuels disponibles
         $this->assertTrue(PaperDollService::hasVisualLayers('human', 'sword'));
         $this->assertTrue(PaperDollService::hasVisualLayers('human', 'gun')); // la race existe
         $this->assertTrue(PaperDollService::hasVisualLayers(null, 'sword', 'fire')); // l'aura existe
         $this->assertTrue(PaperDollService::hasVisualLayers(null, 'sword', 'invisibility')); // l'aura d'invisibilité existe
-        $this->assertFalse(PaperDollService::hasVisualLayers('demon', 'gun', 'gravity')); // aucun calque existant
+        $this->assertFalse(PaperDollService::hasVisualLayers('orc', 'flail', 'gravity')); // aucun calque existant
     }
 
     public function test_avatar_component_renders_layered_images_for_human_with_sword_or_staff(): void
@@ -188,9 +188,9 @@ class PaperDollTest extends TestCase
 
         Character::create([
             'user_id' => $user->id,
-            'name' => 'Azazel',
-            'race_id' => 'demon',
-            'weapon_id' => 'gun',
+            'name' => 'Grommash',
+            'race_id' => 'orc',
+            'weapon_id' => 'flail',
             'power_id' => 'gravity',
             'power_tier' => PowerTier::Mythic,
             'hp' => 90,
@@ -211,8 +211,8 @@ class PaperDollTest extends TestCase
         Livewire::actingAs($user)
             ->test(CollectionGrid::class)
             ->assertSee('heraldic-blason')
-            ->assertSee('data-blason-race="demon"', false)
-            ->assertDontSee('images/characters/races/demon.webp');
+            ->assertSee('data-blason-race="orc"', false)
+            ->assertDontSee('images/characters/races/orc.webp');
     }
 
     public function test_avatar_component_does_not_render_floating_weapon_when_race_asset_is_missing(): void
@@ -221,8 +221,8 @@ class PaperDollTest extends TestCase
 
         Character::create([
             'user_id' => $user->id,
-            'name' => 'Malakor',
-            'race_id' => 'demon',
+            'name' => 'Thrall',
+            'race_id' => 'orc',
             'weapon_id' => 'sword',
             'power_id' => 'fire',
             'power_tier' => PowerTier::Common,

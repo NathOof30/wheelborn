@@ -2,8 +2,16 @@
 
 namespace Tests\Feature;
 
-use App\Models\User;
+use App\Data\PowerData;
+use App\Data\RaceData;
+use App\Data\WeaponData;
+use App\Enums\PowerTier;
+use App\Enums\Rarity;
 use App\Livewire\CharacterWheel;
+use App\Models\Character;
+use App\Models\User;
+use App\Services\RecycleService;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -131,9 +139,9 @@ class CharacterWheelTest extends TestCase
         $rotations = $component->get('wheelRotations');
 
         $wheels = [
-            'race'   => [\App\Data\RaceData::all(), 'race_id'],
-            'weapon' => [\App\Data\WeaponData::all(), 'weapon_id'],
-            'power'  => [\App\Data\PowerData::all(), 'power_id'],
+            'race' => [RaceData::all(), 'race_id'],
+            'weapon' => [WeaponData::all(), 'weapon_id'],
+            'power' => [PowerData::all(), 'power_id'],
         ];
 
         foreach ($wheels as $wheel => [$items, $field]) {
@@ -181,24 +189,24 @@ class CharacterWheelTest extends TestCase
             'spin_charges' => 2,
         ]);
 
-        $pendingChar = \App\Models\Character::create([
-            'user_id'           => $user->id,
-            'name'              => 'Gladiateur Perdu',
-            'race_id'           => 'human',
-            'weapon_id'         => 'sword',
-            'power_id'          => 'fire',
-            'power_tier'        => \App\Enums\PowerTier::Common,
-            'hp'                => 85,
-            'max_hp'            => 85,
-            'strength'          => 45,
-            'speed'             => 40,
-            'defense'           => 35,
-            'power_score'       => 70,
-            'rarity'            => \App\Enums\Rarity::Rare,
-            'recycle_value'     => 120,
-            'pending_reveal'    => true,
+        $pendingChar = Character::create([
+            'user_id' => $user->id,
+            'name' => 'Gladiateur Perdu',
+            'race_id' => 'human',
+            'weapon_id' => 'sword',
+            'power_id' => 'fire',
+            'power_tier' => PowerTier::Common,
+            'hp' => 85,
+            'max_hp' => 85,
+            'strength' => 45,
+            'speed' => 40,
+            'defense' => 35,
+            'power_score' => 70,
+            'rarity' => Rarity::Rare,
+            'recycle_value' => 120,
+            'pending_reveal' => true,
             'is_active_fighter' => false,
-            'is_locked'         => false,
+            'is_locked' => false,
         ]);
 
         $this->actingAs($user);
@@ -220,24 +228,24 @@ class CharacterWheelTest extends TestCase
             'pity_counter' => 2,
         ]);
 
-        $pendingChar = \App\Models\Character::create([
-            'user_id'           => $user->id,
-            'name'              => 'Héros en Attente',
-            'race_id'           => 'elf',
-            'weapon_id'         => 'bow',
-            'power_id'          => 'lightning',
-            'power_tier'        => \App\Enums\PowerTier::Rare,
-            'hp'                => 75,
-            'max_hp'            => 75,
-            'strength'          => 35,
-            'speed'             => 60,
-            'defense'           => 25,
-            'power_score'       => 65,
-            'rarity'            => \App\Enums\Rarity::Common,
-            'recycle_value'     => 50,
-            'pending_reveal'    => true,
+        $pendingChar = Character::create([
+            'user_id' => $user->id,
+            'name' => 'Héros en Attente',
+            'race_id' => 'elf',
+            'weapon_id' => 'bow',
+            'power_id' => 'lightning',
+            'power_tier' => PowerTier::Rare,
+            'hp' => 75,
+            'max_hp' => 75,
+            'strength' => 35,
+            'speed' => 60,
+            'defense' => 25,
+            'power_score' => 65,
+            'rarity' => Rarity::Common,
+            'recycle_value' => 50,
+            'pending_reveal' => true,
             'is_active_fighter' => false,
-            'is_locked'         => false,
+            'is_locked' => false,
         ]);
 
         $this->actingAs($user);
@@ -261,30 +269,30 @@ class CharacterWheelTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $fighter = \App\Models\Character::create([
-            'user_id'           => $user->id,
-            'name'              => 'Champion Déployé',
-            'race_id'           => 'orc',
-            'weapon_id'         => 'axe',
-            'power_id'          => 'earth',
-            'power_tier'        => \App\Enums\PowerTier::Common,
-            'hp'                => 100,
-            'max_hp'            => 100,
-            'strength'          => 60,
-            'speed'             => 30,
-            'defense'           => 45,
-            'power_score'       => 85,
-            'rarity'            => \App\Enums\Rarity::Epic,
-            'recycle_value'     => 250,
-            'pending_reveal'    => false,
+        $fighter = Character::create([
+            'user_id' => $user->id,
+            'name' => 'Champion Déployé',
+            'race_id' => 'orc',
+            'weapon_id' => 'axe',
+            'power_id' => 'earth',
+            'power_tier' => PowerTier::Common,
+            'hp' => 100,
+            'max_hp' => 100,
+            'strength' => 60,
+            'speed' => 30,
+            'defense' => 45,
+            'power_score' => 85,
+            'rarity' => Rarity::Epic,
+            'recycle_value' => 250,
+            'pending_reveal' => false,
             'is_active_fighter' => true, // Actif dans l'arène
-            'is_locked'         => false,
+            'is_locked' => false,
         ]);
 
         $this->expectException(\DomainException::class);
         $this->expectExceptionMessage("actuellement déployé dans l'arène");
 
-        app(\App\Services\RecycleService::class)->recycle($user, $fighter->id);
+        app(RecycleService::class)->recycle($user, $fighter->id);
     }
 
     /**
@@ -295,28 +303,102 @@ class CharacterWheelTest extends TestCase
         $userA = User::factory()->create();
         $userB = User::factory()->create();
 
-        $charA = \App\Models\Character::create([
-            'user_id'           => $userA->id,
-            'name'              => 'Carte Joueur A',
-            'race_id'           => 'human',
-            'weapon_id'         => 'sword',
-            'power_id'          => 'fire',
-            'power_tier'        => \App\Enums\PowerTier::Common,
-            'hp'                => 80,
-            'max_hp'            => 80,
-            'strength'          => 40,
-            'speed'             => 40,
-            'defense'           => 30,
-            'power_score'       => 60,
-            'rarity'            => \App\Enums\Rarity::Common,
-            'recycle_value'     => 40,
-            'pending_reveal'    => false,
+        $charA = Character::create([
+            'user_id' => $userA->id,
+            'name' => 'Carte Joueur A',
+            'race_id' => 'human',
+            'weapon_id' => 'sword',
+            'power_id' => 'fire',
+            'power_tier' => PowerTier::Common,
+            'hp' => 80,
+            'max_hp' => 80,
+            'strength' => 40,
+            'speed' => 40,
+            'defense' => 30,
+            'power_score' => 60,
+            'rarity' => Rarity::Common,
+            'recycle_value' => 40,
+            'pending_reveal' => false,
             'is_active_fighter' => false,
-            'is_locked'         => false,
+            'is_locked' => false,
         ]);
 
-        $this->expectException(\Illuminate\Database\Eloquent\ModelNotFoundException::class);
+        $this->expectException(ModelNotFoundException::class);
 
-        app(\App\Services\RecycleService::class)->recycle($userB, $charA->id);
+        app(RecycleService::class)->recycle($userB, $charA->id);
+    }
+
+    public function test_spin_dispatches_enriched_volvelle_reveal_payload_and_pauses_polling(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+
+        $this->actingAs($admin);
+
+        Livewire::test(CharacterWheel::class)
+            ->set('adminSelectedRace', 'human')
+            ->set('adminSelectedWeapon', 'sword')
+            ->set('adminSelectedPower', 'invisibility')
+            ->set('adminSelectedRarity', 'legendary')
+            ->call('adminSpawnCustom', true)
+            ->assertSet('isSpinning', true)
+            ->assertSee('Les roues tournent')
+            ->assertDontSee('Points de Vie')
+            ->assertDontSee('wire:poll.10s', false)
+            ->assertDispatched('codex-volvelle-spin', function (string $event, array $params): bool {
+                $reveal = $params['reveal'] ?? [];
+                $layers = $reveal['layers'] ?? [];
+
+                return ($reveal['race']['id'] ?? null) === 'human'
+                    && ($reveal['weapon']['id'] ?? null) === 'sword'
+                    && ($reveal['power']['id'] ?? null) === 'invisibility'
+                    && ($reveal['rarity']['key'] ?? null) === 'legendary'
+                    && ($layers['has_portrait'] ?? false) === true
+                    && str_contains((string) ($layers['race'] ?? ''), 'images/characters/races/human.webp')
+                    && str_contains((string) ($layers['base_weapon'] ?? ''), 'images/characters/weapons/sword.webp')
+                    && str_contains((string) ($layers['aura'] ?? ''), 'images/characters/weapons/sword_auras/sword_invisibility.webp')
+                    && ($layers['is_invisibility'] ?? false) === true
+                    && ! array_key_exists('hp', $reveal)
+                    && ! array_key_exists('power_score', $reveal);
+            });
+    }
+
+    public function test_pending_reveal_recovery_during_spin_dispatches_volvelle_sync_steps(): void
+    {
+        $user = User::factory()->create(['spin_charges' => 3]);
+
+        $this->actingAs($user);
+
+        $component = Livewire::test(CharacterWheel::class);
+
+        Character::create([
+            'user_id' => $user->id,
+            'name' => 'Orphelin Multi-Onglet',
+            'race_id' => 'elf',
+            'weapon_id' => 'bow',
+            'power_id' => 'ice',
+            'power_tier' => PowerTier::Rare,
+            'hp' => 95,
+            'max_hp' => 95,
+            'strength' => 55,
+            'speed' => 70,
+            'defense' => 45,
+            'power_score' => 76,
+            'rarity' => Rarity::Epic,
+            'recycle_value' => 160,
+            'pending_reveal' => true,
+            'is_active_fighter' => false,
+            'is_locked' => false,
+        ]);
+
+        $component
+            ->call('spin')
+            ->assertSet('isSpinning', false)
+            ->assertSet('spinCharges', 3)
+            ->assertDispatched('codex-volvelle-sync-steps', function (string $event, array $params): bool {
+                return ($params['steps']['race']['id'] ?? null) === 'elf'
+                    && ($params['steps']['weapon']['id'] ?? null) === 'bow'
+                    && ($params['steps']['power']['id'] ?? null) === 'ice'
+                    && isset($params['rotations']['race'], $params['rotations']['weapon'], $params['rotations']['power']);
+            });
     }
 }

@@ -109,10 +109,10 @@ class CodexDesignSystemTest extends TestCase
         $this->assertSame(80, $presented['winrate']);
         $this->assertGreaterThanOrEqual(3, count($presented['abilities']));
 
-        $demonSnapshot = [
+        $missingRaceSnapshot = [
             'id' => 'ghost-1',
-            'name' => 'Malakor',
-            'race_id' => 'demon',
+            'name' => 'Grommash',
+            'race_id' => 'orc',
             'weapon_id' => 'sword',
             'power_id' => 'fire',
             'rarity' => 'epic',
@@ -124,12 +124,12 @@ class CodexDesignSystemTest extends TestCase
             'power_score' => 85,
         ];
 
-        $presentedDemon = $presenter->present($demonSnapshot);
-        $this->assertFalse($presentedDemon['has_portrait']);
-        $this->assertNull($presentedDemon['layers']['race']);
-        $this->assertNull($presentedDemon['layers']['weapon']);
-        $this->assertNull($presentedDemon['layers']['aura']);
-        $this->assertSame('epic', $presentedDemon['rarity']);
+        $presentedMissingRace = $presenter->present($missingRaceSnapshot);
+        $this->assertFalse($presentedMissingRace['has_portrait']);
+        $this->assertNull($presentedMissingRace['layers']['race']);
+        $this->assertNull($presentedMissingRace['layers']['weapon']);
+        $this->assertNull($presentedMissingRace['layers']['aura']);
+        $this->assertSame('epic', $presentedMissingRace['rarity']);
     }
 
     public function test_folio_card_component_renders_universal_contract_without_flip_button(): void

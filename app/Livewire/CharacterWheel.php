@@ -81,9 +81,6 @@ class CharacterWheel extends Component
     public array $wheelRotations = ['race' => 0, 'weapon' => 0, 'power' => 0];
 
     #[Locked]
-    public array $previousRotations = ['race' => 0, 'weapon' => 0, 'power' => 0];
-
-    #[Locked]
     public ?array $revealedCharacter = null;
 
     public ?string $notification = null;
@@ -239,6 +236,10 @@ class CharacterWheel extends Component
                     }
                     $this->revealedCharacter = $latest->toArray();
                     $this->aimWheels($this->revealedCharacter, 0);
+                    $this->dispatch('codex-volvelle-sync-steps',
+                        steps: $this->volvelleStepsPayload($this->revealedCharacter),
+                        rotations: $this->wheelRotations,
+                    );
                     $this->notify('Vous avez un tirage non finalisé en attente ! Choisissez de le garder ou de le recycler.', 'warning');
 
                     return;
@@ -271,7 +272,6 @@ class CharacterWheel extends Component
         }
 
         if ($launched) {
-            $this->previousRotations = $this->wheelRotations;
             $this->aimWheels($this->revealedCharacter, self::WHEEL_EXTRA_TURNS);
             $this->dispatch('codex-volvelle-spin',
                 wheels: $this->wheels,
@@ -348,6 +348,12 @@ class CharacterWheel extends Component
         return FolioCardPresenter::POWER_PIGMENTS;
     }
 
+    #[Computed]
+    public function volvellePowerSigils(): array
+    {
+        return app(CodexIconRegistry::class)->powerSigils();
+    }
+
     private function wheelItems(string $wheel): array
     {
         return array_values(match ($wheel) {
@@ -411,6 +417,38 @@ class CharacterWheel extends Component
      * @param  array<string, mixed>  $character
      * @return array<string, mixed>
      */
+    private function volvelleStepsPayload(array $character): array
+    {
+        $raceId = (string) ($character['race_id'] ?? 'human');
+        $weaponId = (string) ($character['weapon_id'] ?? 'sword');
+        $powerId = (string) ($character['power_id'] ?? 'fire');
+
+        $race = RaceData::find($raceId);
+        $weapon = WeaponData::find($weaponId);
+        $power = PowerData::find($powerId);
+        $pigment = FolioCardPresenter::powerPigment($powerId);
+
+        return [
+            'race' => [
+                'id' => $raceId,
+                'name' => (string) ($race['name'] ?? ucfirst($raceId)),
+            ],
+            'weapon' => [
+                'id' => $weaponId,
+                'name' => (string) ($weapon['name'] ?? ucfirst($weaponId)),
+            ],
+            'power' => [
+                'id' => $powerId,
+                'name' => (string) ($power['name'] ?? ucfirst($powerId)),
+                'pigment_hex' => $pigment['pigment_hex'],
+            ],
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $character
+     * @return array<string, mixed>
+     */
     private function volvelleRevealPayload(array $character): array
     {
         $raceId = (string) ($character['race_id'] ?? 'human');
@@ -421,15 +459,80 @@ class CharacterWheel extends Component
         $weapon = WeaponData::find($weaponId);
         $power = PowerData::find($powerId);
 
+        $raceName = (string) ($race['name'] ?? ucfirst($raceId));
+        $weaponName = (string) ($weapon['name'] ?? ucfirst($weaponId));
+        $powerName = (string) ($power['name'] ?? ucfirst($powerId));
+        $powerTier = (string) ($power['tier'] ?? 'common');
+        $pigment = FolioCardPresenter::powerPigment($powerId);
+
+        $rawRarity = $character['rarity'] ?? 'common';
+        $rarityKey = $rawRarity instanceof Rarity ? $rawRarity->value : (string) $rawRarity;
+        $rarityEnum = Rarity::tryFrom($rarityKey) ?? Rarity::Common;
+        $seal = FolioCardPresenter::raritySeal($rarityEnum->value);
+
+        $resolved = PaperDollService::resolveLayers($raceId, $weaponId, $powerId, $rarityEnum->value);
+        $hasPortrait = ! empty($resolved['race']);
+
+        if ($hasPortrait) {
+            $baseWeaponAsset = PaperDollService::getWeaponAsset($weaponId);
+            $auraAsset = $resolved['aura'];
+            $isInvisibility = $auraAsset !== null && PaperDollService::isInvisibilityAura($powerId, $auraAsset);
+
+            $layers = [
+                'has_portrait' => true,
+                'race' => asset((string) $resolved['race']),
+                'base_weapon' => $baseWeaponAsset !== null ? asset($baseWeaponAsset) : null,
+                'aura' => $auraAsset !== null ? asset((string) $auraAsset) : null,
+                'is_invisibility' => $isInvisibility,
+                'is_pale_aura' => $auraAsset !== null && in_array($powerId, ['ice', 'lightning'], true),
+                'is_teleportation_aura' => $auraAsset !== null && $powerId === 'teleportation',
+            ];
+        } else {
+            $layers = [
+                'has_portrait' => false,
+                'race' => null,
+                'base_weapon' => null,
+                'aura' => null,
+                'is_invisibility' => false,
+                'is_pale_aura' => false,
+                'is_teleportation_aura' => false,
+            ];
+        }
+
+        $synergies = is_array($character['synergies_data'] ?? null) && ! empty($character['synergies_data'])
+            ? $character['synergies_data']
+            : SynergyData::detect($raceId, $weaponId, $powerId);
+
         return [
-            'race' => ['id' => $raceId, 'name' => (string) ($race['name'] ?? ucfirst($raceId))],
-            'weapon' => ['id' => $weaponId, 'name' => (string) ($weapon['name'] ?? ucfirst($weaponId))],
+            'race' => [
+                'id' => $raceId,
+                'name' => $raceName,
+                'initial' => mb_strtoupper(mb_substr($raceName, 0, 1)),
+            ],
+            'weapon' => [
+                'id' => $weaponId,
+                'name' => $weaponName,
+            ],
             'power' => [
                 'id' => $powerId,
-                'name' => (string) ($power['name'] ?? ucfirst($powerId)),
-                'pigment_hex' => FolioCardPresenter::powerPigment($powerId)['pigment_hex'],
+                'name' => $powerName,
+                'tier' => $powerTier,
+                'pigment_hex' => $pigment['pigment_hex'],
+                'pigment_soft' => $pigment['pigment_soft'],
             ],
-            'power_tier' => (string) ($power['tier'] ?? 'common'),
+            'power_tier' => $powerTier,
+            'layers' => $layers,
+            'rarity' => [
+                'key' => $rarityEnum->value,
+                'label' => $rarityEnum->label(),
+                'seal_hex' => $seal['seal_hex'],
+                'seal_name' => $seal['seal_name'],
+            ],
+            'is_lucky_spin' => (bool) ($character['is_lucky_spin'] ?? false),
+            'synergy' => [
+                'count' => count($synergies),
+                'has_unstable' => collect($synergies)->contains('is_unstable', true),
+            ],
         ];
     }
 
@@ -561,7 +664,6 @@ class CharacterWheel extends Component
 
         if ($withAnimation) {
             $this->isSpinning = true;
-            $this->previousRotations = $this->wheelRotations;
             $this->aimWheels($this->revealedCharacter, self::WHEEL_EXTRA_TURNS);
             $this->dispatch('codex-volvelle-spin',
                 wheels: $this->wheels,
@@ -572,7 +674,7 @@ class CharacterWheel extends Component
         } else {
             $this->aimWheels($this->revealedCharacter, 0);
             $this->dispatch('codex-volvelle-sync-steps',
-                steps: $this->volvelleRevealPayload($this->revealedCharacter),
+                steps: $this->volvelleStepsPayload($this->revealedCharacter),
                 rotations: $this->wheelRotations,
             );
             $this->notify("🎯 Combattant personnalisé forgé : {$character->name} !", 'success');
@@ -686,14 +788,18 @@ class CharacterWheel extends Component
     public function render()
     {
         $initialSteps = ($this->revealedCharacter && ! $this->isSpinning)
-            ? $this->volvelleRevealPayload($this->revealedCharacter)
+            ? $this->volvelleStepsPayload($this->revealedCharacter)
             : ['race' => null, 'weapon' => null, 'power' => null];
 
         return view('livewire.character-wheel', [
-            'lastWheel' => array_search(max(self::WHEEL_DURATIONS), self::WHEEL_DURATIONS, true),
-            'maxDuration' => max(self::WHEEL_DURATIONS),
-            'previousRotations' => $this->previousRotations,
-            'initialSteps' => $initialSteps,
+            'volvelleBootConfig' => [
+                'wheels' => $this->wheels,
+                'icons' => $this->volvelleIcons,
+                'pigments' => $this->volvellePigments,
+                'powerSigils' => $this->volvellePowerSigils,
+                'initialRotations' => $this->wheelRotations,
+                'initialSteps' => $initialSteps,
+            ],
         ]);
     }
 }

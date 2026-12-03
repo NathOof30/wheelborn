@@ -280,23 +280,38 @@ export function codexVolvelle(config = {}) {
         wheels: config.wheels || {},
         icons: config.icons || { races: {}, weapons: {}, powers: {} },
         pigments: config.pigments || {},
+        powerSigils: config.powerSigils || {},
         rotations: {
             race: Number(config.initialRotations?.race ?? 0),
             weapon: Number(config.initialRotations?.weapon ?? 0),
             power: Number(config.initialRotations?.power ?? 0),
         },
+        ringSignatures: { race: '', weapon: '', power: '' },
         activeRing: null,
         stepState: {
             race: config.initialSteps?.race || null,
             weapon: config.initialSteps?.weapon || null,
             power: config.initialSteps?.power || null,
         },
+        assembly: {
+            phase: 'idle',
+            reveal: null,
+            showRace: false,
+            showWeapon: false,
+            weaponDissolved: false,
+            showPower: false,
+            showRarity: false,
+            impactPulse: false,
+            rarityShake: false,
+        },
         animating: false,
+        finishSent: false,
         timers: [],
         boundHandlers: null,
         prefersReducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
 
         init() {
+            this.hydrateBootConfig();
             this.drawAllRings();
             this.applyInstantRotations();
 
@@ -307,15 +322,29 @@ export function codexVolvelle(config = {}) {
 
             const onReset = () => {
                 this.clearTimers();
+                this.clearVfx();
                 this.activeRing = null;
                 this.animating = false;
+                this.finishSent = false;
                 this.stepState = { race: null, weapon: null, power: null };
+                this.resetAssembly(null);
             };
 
             const onSyncSteps = (ev) => {
                 const detail = Array.isArray(ev.detail) ? (ev.detail[0] || {}) : (ev.detail || {});
+                this.clearTimers();
+                this.clearVfx();
+                this.activeRing = null;
+                this.animating = false;
+                this.finishSent = false;
+                this.resetAssembly(null);
+
                 if (detail.steps) {
-                    this.stepState = detail.steps;
+                    this.stepState = {
+                        race: detail.steps.race || null,
+                        weapon: detail.steps.weapon || null,
+                        power: detail.steps.power || null,
+                    };
                 }
                 if (detail.rotations) {
                     this.rotations = {
@@ -333,8 +362,38 @@ export function codexVolvelle(config = {}) {
             window.addEventListener('codex-volvelle-sync-steps', onSyncSteps);
         },
 
+        hydrateBootConfig() {
+            const el = this.$refs.bootConfig;
+            if (!el || !el.textContent) return;
+
+            try {
+                const boot = JSON.parse(el.textContent);
+                if (boot.wheels) this.wheels = boot.wheels;
+                if (boot.icons) this.icons = boot.icons;
+                if (boot.pigments) this.pigments = boot.pigments;
+                if (boot.powerSigils) this.powerSigils = boot.powerSigils;
+                if (boot.initialRotations) {
+                    this.rotations = {
+                        race: Number(boot.initialRotations.race ?? 0),
+                        weapon: Number(boot.initialRotations.weapon ?? 0),
+                        power: Number(boot.initialRotations.power ?? 0),
+                    };
+                }
+                if (boot.initialSteps) {
+                    this.stepState = {
+                        race: boot.initialSteps.race || null,
+                        weapon: boot.initialSteps.weapon || null,
+                        power: boot.initialSteps.power || null,
+                    };
+                }
+            } catch (_err) {
+                // Keep defaults if boot JSON is unavailable.
+            }
+        },
+
         destroy() {
             this.clearTimers();
+            this.clearVfx();
             if (this.boundHandlers) {
                 window.removeEventListener('codex-volvelle-spin', this.boundHandlers.onSpin);
                 window.removeEventListener('codex-volvelle-reset', this.boundHandlers.onReset);
@@ -352,6 +411,99 @@ export function codexVolvelle(config = {}) {
             const id = window.setTimeout(fn, delay);
             this.timers.push(id);
             return id;
+        },
+
+        resetAssembly(reveal) {
+            this.assembly = {
+                phase: reveal ? 'spinning_race' : 'idle',
+                reveal,
+                showRace: false,
+                showWeapon: false,
+                weaponDissolved: false,
+                showPower: false,
+                showRarity: false,
+                impactPulse: false,
+                rarityShake: false,
+            };
+        },
+
+        preloadLayers(layers) {
+            if (!layers || !layers.has_portrait) return;
+            [layers.race, layers.base_weapon, layers.aura].forEach((url) => {
+                if (!url) return;
+                const img = new Image();
+                img.decoding = 'async';
+                img.src = url;
+            });
+        },
+
+        clearVfx() {
+            if (this.$refs.incantVfx) {
+                this.$refs.incantVfx.innerHTML = '';
+            }
+        },
+
+        pulseImpact() {
+            if (this.prefersReducedMotion) return;
+            this.assembly.impactPulse = false;
+            this.$nextTick(() => {
+                this.assembly.impactPulse = true;
+                this.schedule(() => {
+                    this.assembly.impactPulse = false;
+                }, 320);
+            });
+        },
+
+        spawnAmbientDust() {
+            if (this.prefersReducedMotion || !this.$refs.incantVfx) return;
+            const host = this.$refs.incantVfx;
+            for (let i = 0; i < 8; i++) {
+                const mote = document.createElement('span');
+                mote.className = 'incant-dust-mote';
+                mote.style.left = `${14 + Math.random() * 72}%`;
+                mote.style.bottom = `${8 + Math.random() * 24}%`;
+                mote.style.setProperty('--mote-delay', `${(Math.random() * 0.9).toFixed(2)}s`);
+                mote.style.setProperty('--mote-drift', `${((Math.random() - 0.5) * 28).toFixed(1)}px`);
+                host.appendChild(mote);
+                this.schedule(() => mote.remove(), 2600);
+            }
+        },
+
+        spawnShockwave(color, variant = 'normal') {
+            if (this.prefersReducedMotion || !this.$refs.incantVfx) return;
+            const ring = document.createElement('span');
+            ring.className = `incant-shockwave incant-shockwave--${variant}`;
+            ring.style.setProperty('--vfx-color', color);
+            this.$refs.incantVfx.appendChild(ring);
+            this.schedule(() => ring.remove(), 750);
+        },
+
+        spawnForgeSlash(color) {
+            if (this.prefersReducedMotion || !this.$refs.incantVfx) return;
+            const slash = document.createElement('span');
+            slash.className = 'incant-forge-slash';
+            slash.style.setProperty('--vfx-color', color);
+            this.$refs.incantVfx.appendChild(slash);
+            this.schedule(() => slash.remove(), 520);
+        },
+
+        spawnSparks(color, count = 12, spread = 78) {
+            if (this.prefersReducedMotion || !this.$refs.incantVfx) return;
+            const host = this.$refs.incantVfx;
+            for (let i = 0; i < count; i++) {
+                const spark = document.createElement('span');
+                spark.className = 'incant-spark';
+                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+                const dist = spread * (0.55 + Math.random() * 0.55);
+                const dx = Math.cos(angle) * dist;
+                const dy = Math.sin(angle) * dist;
+                spark.style.setProperty('--vfx-color', color);
+                spark.style.setProperty('--spark-x', `${dx.toFixed(1)}px`);
+                spark.style.setProperty('--spark-y', `${dy.toFixed(1)}px`);
+                spark.style.setProperty('--spark-size', `${(3.5 + Math.random() * 3.5).toFixed(1)}px`);
+                host.appendChild(spark);
+                this.schedule(() => spark.remove(), 700);
+            }
         },
 
         resolveIcon(category, id) {
@@ -381,8 +533,20 @@ export function codexVolvelle(config = {}) {
             `;
         },
 
-        drawRing(el, category, segments, rInner, rOuter, options = {}) {
+        ringSignature(segments) {
+            if (!Array.isArray(segments)) return '';
+            return segments.map((s) => `${s.id}:${s.start}:${s.end}`).join('|');
+        },
+
+        drawRing(el, key, category, segments, rInner, rOuter, options = {}) {
             if (!el || !Array.isArray(segments) || segments.length === 0) return;
+
+            const sig = this.ringSignature(segments);
+            if (this.ringSignatures[key] === sig && el.childElementCount > 0) {
+                return;
+            }
+            this.ringSignatures[key] = sig;
+
             const cx = 250;
             const cy = 250;
             let svgMarkup = '';
@@ -408,17 +572,17 @@ export function codexVolvelle(config = {}) {
         },
 
         drawAllRings() {
-            this.drawRing(this.$refs.ringPowers, 'powers', this.wheels.power?.segments || [], 184, 242, {
+            this.drawRing(this.$refs.ringPowers, 'power', 'powers', this.wheels.power?.segments || [], 184, 242, {
                 fillFor: (seg) => this.pigments[seg.id]?.pigment_hex || '#6B4A2A',
                 iconFor: () => '#FBF2DC',
                 iconSize: 25,
             });
-            this.drawRing(this.$refs.ringWeapons, 'weapons', this.wheels.weapon?.segments || [], 126, 184, {
+            this.drawRing(this.$refs.ringWeapons, 'weapon', 'weapons', this.wheels.weapon?.segments || [], 126, 184, {
                 fillFor: (_seg, i) => (i % 2 === 0 ? '#F3E8D0' : '#E0D0AE'),
                 iconFor: () => '#2A1D11',
                 iconSize: 34,
             });
-            this.drawRing(this.$refs.ringRaces, 'races', this.wheels.race?.segments || [], 66, 126, {
+            this.drawRing(this.$refs.ringRaces, 'race', 'races', this.wheels.race?.segments || [], 66, 126, {
                 fillFor: (_seg, i) => (i % 2 === 0 ? '#E9DBBE' : '#D9C8A2'),
                 iconFor: () => '#2A1D11',
                 iconSize: 30,
@@ -440,13 +604,54 @@ export function codexVolvelle(config = {}) {
 
         applySpin(el, deg, durationMs, easing) {
             if (!el) return;
+            if (el.style.transitionDuration === '0ms') {
+                void el.getBoundingClientRect();
+            }
             el.style.transitionDuration = this.prefersReducedMotion ? '1ms' : `${durationMs}ms`;
             el.style.transitionTimingFunction = easing;
             el.style.transform = `rotate(${deg}deg)`;
         },
 
+        finishReveal() {
+            if (this.finishSent) return;
+            this.finishSent = true;
+            this.clearTimers();
+            this.activeRing = null;
+            this.animating = false;
+            if (this.$wire && typeof this.$wire.finishSpin === 'function') {
+                this.$wire.finishSpin();
+            }
+        },
+
+        skipSequence() {
+            if (!this.animating && !this.assembly.reveal) return;
+            this.clearTimers();
+            this.clearVfx();
+            this.applyInstantRotations();
+
+            const reveal = this.assembly.reveal;
+            if (reveal) {
+                this.stepState = {
+                    race: reveal.race || null,
+                    weapon: reveal.weapon || null,
+                    power: reveal.power || null,
+                };
+                this.assembly.showRace = true;
+                this.assembly.showWeapon = true;
+                this.assembly.weaponDissolved = Boolean(reveal.layers?.is_invisibility);
+                this.assembly.showPower = true;
+                this.assembly.showRarity = true;
+                this.assembly.phase = 'rarity_climax';
+            }
+
+            this.finishReveal();
+        },
+
         runSequence(detail) {
             this.clearTimers();
+            this.clearVfx();
+            this.finishSent = false;
+
             if (detail.wheels) {
                 this.wheels = detail.wheels;
                 this.drawAllRings();
@@ -454,18 +659,27 @@ export function codexVolvelle(config = {}) {
 
             const targets = detail.rotations || {};
             const reveal = detail.reveal || {};
-            const isMythic = reveal.power_tier === 'mythic';
+            const isMythic = reveal.power_tier === 'mythic' || reveal.power?.tier === 'mythic';
+            const rarityKey = reveal.rarity?.key || 'common';
+            const powerHex = reveal.power?.pigment_hex || '#B8923A';
+            const sealHex = reveal.rarity?.seal_hex || '#6B4A2A';
 
-            const durRace = this.prefersReducedMotion ? 40 : 1050;
-            const pause1 = this.prefersReducedMotion ? 20 : 280;
-            const durWeapon = this.prefersReducedMotion ? 40 : 1100;
-            const pause2 = this.prefersReducedMotion ? 20 : 320;
-            const durPower = this.prefersReducedMotion ? 40 : (isMythic ? 1750 : 1400);
-            const settlePad = this.prefersReducedMotion ? 15 : 60;
-            const revealPad = this.prefersReducedMotion ? 30 : 240;
+            const durRace = this.prefersReducedMotion ? 30 : 1000;
+            const pause1 = this.prefersReducedMotion ? 15 : 210;
+            const durWeapon = this.prefersReducedMotion ? 30 : 1050;
+            const pause2 = this.prefersReducedMotion ? 15 : 240;
+            const durPower = this.prefersReducedMotion ? 30 : (isMythic ? 1600 : 1280);
+            const settlePad = this.prefersReducedMotion ? 10 : 50;
+            const climaxDelay = this.prefersReducedMotion ? 15 : 260;
+            const rarityHoldMap = { common: 520, rare: 640, epic: 760, legendary: 900 };
+            const rarityHold = this.prefersReducedMotion ? 25 : (rarityHoldMap[rarityKey] || 560);
 
             this.animating = true;
             this.stepState = { race: null, weapon: null, power: null };
+            this.resetAssembly(reveal);
+            this.preloadLayers(reveal.layers);
+
+            this.$nextTick(() => this.spawnAmbientDust());
 
             const targetRace = Number(targets.race ?? this.rotations.race);
             const targetWeapon = Number(targets.weapon ?? this.rotations.weapon);
@@ -480,15 +694,22 @@ export function codexVolvelle(config = {}) {
             const tWeaponDone = tWeaponStart + durWeapon + settlePad;
             const tPowerStart = tWeaponDone + pause2;
             const tPowerDone = tPowerStart + durPower + settlePad;
-            const tFinish = tPowerDone + revealPad;
+            const tRarityClimax = tPowerDone + climaxDelay;
+            const tFinish = tRarityClimax + rarityHold;
 
             this.schedule(() => {
                 this.activeRing = null;
                 this.stepState.race = reveal.race || null;
+                this.assembly.showRace = true;
+                this.assembly.phase = 'race_locked';
+                this.pulseImpact();
+                this.spawnShockwave('#C49A3A', 'normal');
+                this.spawnSparks('#DFC06E', 10, 74);
             }, tRaceDone);
 
             this.schedule(() => {
                 this.activeRing = 'weapon';
+                this.assembly.phase = 'spinning_weapon';
                 this.rotations.weapon = targetWeapon;
                 this.applySpin(this.$refs.ringWeapons, targetWeapon, durWeapon, 'cubic-bezier(0.16, 0.84, 0.22, 1)');
             }, tWeaponStart);
@@ -496,10 +717,16 @@ export function codexVolvelle(config = {}) {
             this.schedule(() => {
                 this.activeRing = null;
                 this.stepState.weapon = reveal.weapon || null;
+                this.assembly.showWeapon = true;
+                this.assembly.phase = 'weapon_locked';
+                this.pulseImpact();
+                this.spawnForgeSlash('#E8C973');
+                this.spawnSparks('#DFC06E', 12, 82);
             }, tWeaponDone);
 
             this.schedule(() => {
                 this.activeRing = 'power';
+                this.assembly.phase = 'spinning_power';
                 this.rotations.power = targetPower;
                 const powerEase = isMythic
                     ? 'cubic-bezier(0.08, 0.90, 0.14, 1)'
@@ -510,14 +737,86 @@ export function codexVolvelle(config = {}) {
             this.schedule(() => {
                 this.activeRing = null;
                 this.stepState.power = reveal.power || null;
+                this.assembly.showPower = true;
+                this.assembly.phase = 'power_locked';
+                if (reveal.layers?.is_invisibility) {
+                    this.assembly.weaponDissolved = true;
+                }
+                this.pulseImpact();
+                this.spawnShockwave(powerHex, isMythic ? 'grand' : 'normal');
+                this.spawnSparks(powerHex, isMythic ? 20 : 14, 92);
+
+                if ((reveal.synergy?.count || 0) > 0) {
+                    const synColor = reveal.synergy.has_unstable ? '#8A1A14' : '#DFC06E';
+                    this.spawnSparks(synColor, 10, 68);
+                }
+
+                if (!this.prefersReducedMotion && window.innerWidth <= 1080 && this.$refs.ritualStage) {
+                    this.$refs.ritualStage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
             }, tPowerDone);
 
             this.schedule(() => {
-                this.animating = false;
-                if (this.$wire && typeof this.$wire.finishSpin === 'function') {
-                    this.$wire.finishSpin();
+                this.assembly.showRarity = true;
+                this.assembly.phase = 'rarity_climax';
+
+                if (rarityKey === 'legendary') {
+                    this.assembly.rarityShake = true;
+                    this.spawnShockwave('#DFC06E', 'grand');
+                    this.schedule(() => this.spawnShockwave('#B8923A', 'grand'), 160);
+                    this.spawnSparks('#F0CC6B', 26, 108);
+                    this.schedule(() => { this.assembly.rarityShake = false; }, 520);
+                } else if (rarityKey === 'epic') {
+                    this.assembly.rarityShake = true;
+                    this.spawnShockwave(sealHex, 'grand');
+                    this.spawnSparks('#B8923A', 18, 96);
+                    this.schedule(() => { this.assembly.rarityShake = false; }, 420);
+                } else if (rarityKey === 'rare') {
+                    this.spawnShockwave(sealHex, 'normal');
+                    this.spawnSparks('#4B66B8', 14, 86);
+                } else {
+                    this.spawnShockwave(sealHex, 'normal');
+                    this.spawnSparks('#B8923A', 8, 64);
                 }
+            }, tRarityClimax);
+
+            this.schedule(() => {
+                this.finishReveal();
             }, tFinish);
+
+            // Watchdog if background tab throttles timers
+            this.schedule(() => {
+                this.finishReveal();
+            }, Math.max(tFinish + 2500, 9500));
+        },
+
+        assemblyStatusLabel() {
+            const r = this.assembly.reveal;
+            switch (this.assembly.phase) {
+                case 'race_locked':
+                    return `Race · ${r?.race?.name || ''}`;
+                case 'spinning_weapon':
+                    return 'Les roues tournent · Arme...';
+                case 'weapon_locked':
+                    return `Arme · ${r?.weapon?.name || ''}`;
+                case 'spinning_power':
+                    return 'Les roues tournent · Pouvoir...';
+                case 'power_locked':
+                    return `Pouvoir · ${r?.power?.name || ''}`;
+                case 'rarity_climax':
+                    return `Sceau ${r?.rarity?.label || ''} !`;
+                default:
+                    return 'Les roues tournent...';
+            }
+        },
+
+        assemblyPowerSigilHtml() {
+            const power = this.assembly.reveal?.power;
+            if (!power || !power.id) return '';
+            const markup = this.powerSigils[power.id] || '';
+            if (!markup) return '';
+            const hex = escapeHtml(power.pigment_hex || '#6B4A2A');
+            return `<svg class="codex-sigil-watermark incant-sigil-svg" viewBox="0 0 120 120" style="color:${hex};" aria-hidden="true">${markup}</svg>`;
         },
 
         stepIconHtml(category, id, label) {
