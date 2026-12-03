@@ -2,14 +2,16 @@
 
 namespace Tests\Feature;
 
-use Tests\TestCase;
-use App\Models\User;
-use App\Models\Character;
-use App\Services\PaperDollService;
-use Livewire\Livewire;
+use App\Enums\PowerTier;
+use App\Enums\Rarity;
 use App\Livewire\CharacterWheel;
 use App\Livewire\CollectionGrid;
+use App\Models\Character;
+use App\Models\User;
+use App\Services\PaperDollService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
+use Tests\TestCase;
 
 class PaperDollTest extends TestCase
 {
@@ -17,8 +19,11 @@ class PaperDollTest extends TestCase
 
     public function test_paper_doll_resolves_existing_assets_correctly(): void
     {
-        // 1. Race Humain existe
-        $this->assertEquals('images/characters/races/human.webp', PaperDollService::getRaceAsset('human'));
+        // 1. Races illustrées existantes (les 8 races jouables ont leur .webp)
+        foreach (['human', 'elf', 'demon', 'robot', 'mutant', 'golem', 'vampire', 'alien'] as $raceId) {
+            $this->assertEquals("images/characters/races/{$raceId}.webp", PaperDollService::getRaceAsset($raceId));
+        }
+        $this->assertNull(PaperDollService::getRaceAsset('orc'));
 
         // 2. Armes existantes (Sword, Staff, Bow, Dagger, Hammer, Spear, Grimoire)
         $this->assertEquals('images/characters/weapons/sword.webp', PaperDollService::getWeaponAsset('sword'));
@@ -35,9 +40,9 @@ class PaperDollTest extends TestCase
         $this->assertEquals('images/characters/weapons/bow.webp', PaperDollService::getWeaponAsset('arc'));
         $this->assertEquals('images/characters/weapons/dagger.webp', PaperDollService::getWeaponAsset('dague'));
 
-        // 3. Armes non dessinées (gun / pistolet) renvoient null
-        $this->assertNull(PaperDollService::getWeaponAsset('gun'));
-        $this->assertNull(PaperDollService::getWeaponAsset('pistolet'));
+        // 3. Armes non dessinées renvoient null
+        $this->assertNull(PaperDollService::getWeaponAsset('flail'));
+        $this->assertNull(PaperDollService::getWeaponAsset('fleau'));
 
         // 4. Auras élémentaires d'armes (Les 8 auras de l'Épée existent : Fire, Ice, Lightning, Poison, Gravity, Regeneration, Teleportation, Invisibility)
         $this->assertEquals('images/characters/weapons/sword_auras/sword_fire.webp', PaperDollService::getAuraAsset('sword', 'fire'));
@@ -64,15 +69,20 @@ class PaperDollTest extends TestCase
         $this->assertEquals('images/characters/weapons/staff_auras/staff_ice.webp', PaperDollService::getAuraAsset('staff', 'ice'));
         $this->assertEquals('images/characters/weapons/staff_auras/staff_fire.webp', PaperDollService::getAuraAsset('baton', 'feu'));
 
-        // Auras non encore dessinées renvoient null (ex: bow + fire)
-        $this->assertNull(PaperDollService::getAuraAsset('bow', 'fire'));
+        // Auras de l'Arc (Bow) incluant bow_fire.webp et bow_regeneration.webp corrigé
+        $this->assertEquals('images/characters/weapons/bow_auras/bow_fire.webp', PaperDollService::getAuraAsset('bow', 'fire'));
+        $this->assertEquals('images/characters/weapons/bow_auras/bow_regeneration.webp', PaperDollService::getAuraAsset('bow', 'regeneration'));
+
+        // Auras du Pistolet (Gun) et arme inexistante renvoient respectivement l'asset et null
+        $this->assertEquals('images/characters/weapons/gun_auras/gun_gravity.webp', PaperDollService::getAuraAsset('gun', 'gravity'));
+        $this->assertNull(PaperDollService::getAuraAsset('flail', 'gravity'));
 
         // 5. Détection des calques visuels disponibles
         $this->assertTrue(PaperDollService::hasVisualLayers('human', 'sword'));
         $this->assertTrue(PaperDollService::hasVisualLayers('human', 'gun')); // la race existe
         $this->assertTrue(PaperDollService::hasVisualLayers(null, 'sword', 'fire')); // l'aura existe
         $this->assertTrue(PaperDollService::hasVisualLayers(null, 'sword', 'invisibility')); // l'aura d'invisibilité existe
-        $this->assertFalse(PaperDollService::hasVisualLayers('elf', 'gun', 'gravity')); // aucun calque existant
+        $this->assertFalse(PaperDollService::hasVisualLayers('orc', 'flail', 'gravity')); // aucun calque existant
     }
 
     public function test_avatar_component_renders_layered_images_for_human_with_sword_or_staff(): void
@@ -86,14 +96,14 @@ class PaperDollTest extends TestCase
             'race_id' => 'human',
             'weapon_id' => 'sword',
             'power_id' => 'fire',
-            'power_tier' => \App\Enums\PowerTier::Common,
+            'power_tier' => PowerTier::Common,
             'hp' => 100,
             'max_hp' => 100,
             'strength' => 50,
             'speed' => 50,
             'defense' => 50,
             'power_score' => 250,
-            'rarity' => \App\Enums\Rarity::Rare,
+            'rarity' => Rarity::Rare,
             'is_lucky_spin' => false,
             'is_unstable' => false,
             'synergies_data' => [],
@@ -122,14 +132,14 @@ class PaperDollTest extends TestCase
             'race_id' => 'human',
             'weapon_id' => 'sword',
             'power_id' => 'ice',
-            'power_tier' => \App\Enums\PowerTier::Rare,
+            'power_tier' => PowerTier::Rare,
             'hp' => 100,
             'max_hp' => 100,
             'strength' => 50,
             'speed' => 50,
             'defense' => 50,
             'power_score' => 250,
-            'rarity' => \App\Enums\Rarity::Rare,
+            'rarity' => Rarity::Rare,
             'is_lucky_spin' => false,
             'is_unstable' => false,
             'synergies_data' => [],
@@ -150,14 +160,14 @@ class PaperDollTest extends TestCase
             'race_id' => 'human',
             'weapon_id' => 'sword',
             'power_id' => 'lightning',
-            'power_tier' => \App\Enums\PowerTier::Rare,
+            'power_tier' => PowerTier::Rare,
             'hp' => 100,
             'max_hp' => 100,
             'strength' => 50,
             'speed' => 50,
             'defense' => 50,
             'power_score' => 250,
-            'rarity' => \App\Enums\Rarity::Rare,
+            'rarity' => Rarity::Rare,
             'is_lucky_spin' => false,
             'is_unstable' => false,
             'synergies_data' => [],
@@ -176,21 +186,20 @@ class PaperDollTest extends TestCase
     {
         $user = User::factory()->create();
 
-        // Créer un Elfe avec Pistolet (aucun des deux n'a d'asset pour l'instant)
-        $elfGun = Character::create([
+        Character::create([
             'user_id' => $user->id,
-            'name' => 'Legolas',
-            'race_id' => 'elf',
-            'weapon_id' => 'gun',
-            'power_id' => 'wind',
-            'power_tier' => \App\Enums\PowerTier::Common,
+            'name' => 'Grommash',
+            'race_id' => 'orc',
+            'weapon_id' => 'flail',
+            'power_id' => 'gravity',
+            'power_tier' => PowerTier::Mythic,
             'hp' => 90,
             'max_hp' => 90,
             'strength' => 45,
             'speed' => 60,
             'defense' => 35,
             'power_score' => 230,
-            'rarity' => \App\Enums\Rarity::Common,
+            'rarity' => Rarity::Common,
             'is_lucky_spin' => false,
             'is_unstable' => false,
             'synergies_data' => [],
@@ -199,11 +208,43 @@ class PaperDollTest extends TestCase
             'pending_reveal' => false,
         ]);
 
-        // Rendu dans CollectionGrid : Doit afficher le fallback placeholder sans planter
         Livewire::actingAs($user)
             ->test(CollectionGrid::class)
-            ->assertSee('Artwork en attente')
-            ->assertDontSee('images/characters/races/elf.webp');
+            ->assertSee('heraldic-blason')
+            ->assertSee('data-blason-race="orc"', false)
+            ->assertDontSee('images/characters/races/orc.webp');
+    }
+
+    public function test_avatar_component_does_not_render_floating_weapon_when_race_asset_is_missing(): void
+    {
+        $user = User::factory()->create();
+
+        Character::create([
+            'user_id' => $user->id,
+            'name' => 'Thrall',
+            'race_id' => 'orc',
+            'weapon_id' => 'sword',
+            'power_id' => 'fire',
+            'power_tier' => PowerTier::Common,
+            'hp' => 100,
+            'max_hp' => 100,
+            'strength' => 70,
+            'speed' => 50,
+            'defense' => 40,
+            'power_score' => 78,
+            'rarity' => Rarity::Epic,
+            'is_lucky_spin' => false,
+            'is_unstable' => false,
+            'synergies_data' => [],
+            'recycle_value' => 120,
+            'is_active_fighter' => false,
+            'pending_reveal' => false,
+        ]);
+
+        Livewire::actingAs($user)
+            ->test(CollectionGrid::class)
+            ->assertDontSee('images/characters/weapons/sword.webp')
+            ->assertDontSee('images/characters/weapons/sword_auras/sword_fire.webp');
     }
 
     public function test_admin_can_force_test_spin_with_sword_or_staff(): void
@@ -298,14 +339,14 @@ class PaperDollTest extends TestCase
             'race_id' => 'human',
             'weapon_id' => 'sword',
             'power_id' => 'invisibility',
-            'power_tier' => \App\Enums\PowerTier::Mythic,
+            'power_tier' => PowerTier::Mythic,
             'hp' => 100,
             'max_hp' => 100,
             'strength' => 50,
             'speed' => 50,
             'defense' => 50,
             'power_score' => 250,
-            'rarity' => \App\Enums\Rarity::Legendary,
+            'rarity' => Rarity::Legendary,
             'is_lucky_spin' => false,
             'is_unstable' => false,
             'synergies_data' => [],
@@ -322,4 +363,3 @@ class PaperDollTest extends TestCase
             ->assertDontSee('Artwork en attente');
     }
 }
-
