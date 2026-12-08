@@ -1,6 +1,6 @@
 # 🧪 Épic 8 — Tests Automatisés & Assurance Qualité (PHPUnit)
 
-> **Statut :** ✅ Validé (4/5 tickets complétés, 189 tests passants, 784 assertions, 100% vert ✅ — 1 ticket T8.2 reporté en todo)  
+> **Statut :** ✅ Validé (5/5 tickets complétés, 238 tests passants, 84 579 assertions, 100 % vert ✅)  
 > **Responsables :** 👥 Répartition selon les modules (Nathanaël & Mathéo)  
 
 ---
@@ -15,6 +15,18 @@
   - [x] Validation de conservation de carte en inventaire et recyclage direct.
   - [x] Restauration du tirage en attente (`pending_reveal`) et blocage de concurrence.
   - [x] Validé par 15 tests passants.
+
+---
+
+### [x] T8.2 — Tests Unitaires du Moteur de Génération & Raretés
+- **Priorité :** 🟡 P1 (Robustesse & Validation Mathématique)
+- **Attribué à :** 🧑‍💻 Mathéo / Binôme
+- **Cible :** `tests/Unit/CharacterGeneratorServiceTest.php`, `tests/Feature/CharacterWheelTest.php`
+- **Réalisations validées :**
+  - [x] Garantie Super Spin (`isLuckySpin = true`) et Pity 10/10 bout-en-bout (`CharacterWheel::spin()`) : 0 % Commun, 0 pouvoir commun dans le pool (`rare_magnet_level` à 0 et 5) et reset de la jauge à `0`.
+  - [x] Validation exacte de la formule officielle `calculatePowerScore()` (`GameConfig::powerWeights()`, arrondi `.5`, plancher `20`, scores `> 100` jusqu'au plafond algébrique `138` et persistance BDD).
+  - [x] Matrice complète des 16 synergies (`#[DataProvider]` PHPUnit 12 sur 19 combinaisons + 0 synergie, cas négatif Grimoire et doubles synergies instables) vérifiée en persistance BDD (`synergies_data` et `is_unstable`).
+  - [x] Distribution statistique validée sur 10 000 tirages standards (`72/21/6/1`) et 10 000 tirages Super Spin (`0/60/30/10`) dans les intervalles de confiance à 4σ.
 
 ---
 

@@ -1,6 +1,6 @@
 # 🏛️ Épic 0 — Fondations, Roue de Tirage & Architecture
 
-> **Statut :** ✅ Validé (4/5 tickets complétés, 1 ticket d'équilibrage reporté en todo)  
+> **Statut :** ✅ Validé (5/5 tickets complétés — 100 %)  
 > **Responsables :** 👥 Binôme (Nathanaël & Mathéo)  
 
 ---
@@ -53,4 +53,18 @@
   - [x] Cadran astral central en rotation douce (`animate-spin-slow`) alternant cycliquement entre les 3 disques (Races, Armes, Pouvoirs).
   - [x] Bouton d'invocation central "Lancer la Roue" et rituel de tirage à 3 roues désynchronisées.
   - [x] Révélation sous forme de vraie carte physique TCG (ratio standard 1:1.52, 440px de haut) avec 3D Flip recto/verso au clic et boutons Garder / Recycler.
+
+---
+
+### [x] T0.5 — Élimination du Paradoxe "Commun > Légendaire" & Scaling Réel de la Rareté
+- **Priorité :** 🟡 P1 (Cohérence Gameplay & Rétention Joueur)
+- **Attribué à :** 👥 Binôme
+- **Cible :** `app/Services/CharacterGeneratorService.php`, `app/Data/GameConfig.php`, `app/Enums/Rarity.php`, `app/Services/BotGeneratorService.php`, `app/Services/BattleEngineService.php`, `app/Livewire/CharacterWheel.php`, `resources/views/components/folio-card.blade.php`, `docs/COMPENDIUM_GAME_DESIGN_ARMES_ET_SYNERGIES.md`
+- **Description :** Détermination de la rareté en amont, scaling martial progressif et planchers garantis pour respecter la hiérarchie de puissance.
+- **Réalisations validées :**
+  - [x] Rareté tirée en amont (`rollRarity()`) dans `generate()`, `generateCustom()`, `generateBot()` et `generateDraft()`, sans auto-promotion post-hoc.
+  - [x] Multiplicateurs martiaux progressifs (`Rarity::statMultiplier()` : `×1.00 / ×1.10 / ×1.22 / ×1.35`).
+  - [x] Planchers garantis (`GameConfig::rarityStatFloors()` : Épique toutes stats ≥ 45 ; Légendaire toutes stats ≥ 65 & au moins 2 stats ≥ 80) et bornes relevées (`PV [30..160]`, `Force [15..120]`, `Vitesse/Défense [10..120]`, Power Score non bridé à 100).
+  - [x] Garantie mathématique vérifiée sur 4 000 tirages : `E[Legendary] > E[Epic] > E[Rare] > E[Common]` et `min(Legendary) > median(Common)` (0 violation de plancher).
+  - [x] Cohérence Forge des Héros (`CharacterGeneratorWorkshopTest`), aperçu Forge Admin (`CharacterWheel::adminPreviewCard()`), barres `<x-folio-card>`, mutation `chaos_shifting` (`BattleEngineService`), Fantômes calibrés par ligue (`BotGeneratorService`) et synchronisation du Compendium.
 
