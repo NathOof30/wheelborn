@@ -143,4 +143,19 @@ class ArenaGhostTest extends TestCase
 
         $this->assertTrue($sawGhost, 'Le joueur doit pouvoir rencontrer des bots fantômes lors des rerolls même si un rival possède 2 cartes');
     }
+
+    public function test_ghost_rarity_is_calibrated_to_protect_bronze_and_silver_beginners(): void
+    {
+        $bronzeUser = User::factory()->create(['elo' => 800]);
+        $silverUser = User::factory()->create(['elo' => 1000]);
+        $generator = app(BotGeneratorService::class);
+
+        for ($i = 0; $i < 40; $i++) {
+            $bronzeGhost = $generator->generateGhost($bronzeUser);
+            $this->assertSame(Rarity::Common->value, $bronzeGhost['rarity']);
+
+            $silverGhost = $generator->generateGhost($silverUser);
+            $this->assertContains($silverGhost['rarity'], [Rarity::Common->value, Rarity::Rare->value]);
+        }
+    }
 }

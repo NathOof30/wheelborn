@@ -1,10 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Data;
 
 class GameConfig
 {
     public const GAME_TITLE = 'WHEELBORN';
+
     public const VERSION = '1.0.0';
 
     public static function spinEnergy(): array
@@ -28,8 +31,8 @@ class GameConfig
     public static function matchmaking(): array
     {
         return [
-            'min_pool_size'   => 10, // Pool minimum de cibles éligibles (vrais joueurs + bots)
-            'reroll_cost'     => 10, // Coût en pièces d'or après le 1er reroll gratuit
+            'min_pool_size' => 10, // Pool minimum de cibles éligibles (vrais joueurs + bots)
+            'reroll_cost' => 10, // Coût en pièces d'or après le 1er reroll gratuit
             'recent_cooldown' => 3,  // Nombre de duels récents à déprioriser pour éviter les boucles
         ];
     }
@@ -42,25 +45,45 @@ class GameConfig
     public static function baseStats(): array
     {
         return [
-            'hp_min'       => 55,
-            'hp_max'       => 75,
+            'hp_min' => 55,
+            'hp_max' => 75,
             'strength_min' => 45,
             'strength_max' => 70,
-            'speed_min'    => 40,
-            'speed_max'    => 68,
-            'defense_min'  => 42,
-            'defense_max'  => 68,
+            'speed_min' => 40,
+            'speed_max' => 68,
+            'defense_min' => 42,
+            'defense_max' => 68,
+        ];
+    }
+
+    public static function statBounds(): array
+    {
+        return [
+            'hp' => ['min' => 30, 'max' => 160],
+            'strength' => ['min' => 15, 'max' => 120],
+            'speed' => ['min' => 10, 'max' => 120],
+            'defense' => ['min' => 10, 'max' => 120],
+        ];
+    }
+
+    public static function rarityStatFloors(): array
+    {
+        return [
+            'common' => ['all_min' => 0,  'top_count' => 0, 'top_min' => 0],
+            'rare' => ['all_min' => 0,  'top_count' => 0, 'top_min' => 0],
+            'epic' => ['all_min' => 45, 'top_count' => 0, 'top_min' => 0],
+            'legendary' => ['all_min' => 65, 'top_count' => 2, 'top_min' => 80],
         ];
     }
 
     public static function powerWeights(): array
     {
         return [
-            'strength'       => 0.32,
-            'hp'             => 0.24,
-            'defense'        => 0.24,
-            'speed'          => 0.20,
-            'synergy_bonus'  => 3,
+            'strength' => 0.32,
+            'hp' => 0.24,
+            'defense' => 0.24,
+            'speed' => 0.20,
+            'synergy_bonus' => 3,
             'unstable_bonus' => 2,
         ];
     }
@@ -69,17 +92,17 @@ class GameConfig
     {
         if ($isLuckySpin) {
             return [
-                'common'    => 0,
-                'rare'      => 60,
-                'epic'      => 30,
+                'common' => 0,
+                'rare' => 60,
+                'epic' => 30,
                 'legendary' => 10,
             ];
         }
 
         return [
-            'common'    => 72,
-            'rare'      => 21,
-            'epic'      => 6,
+            'common' => 72,
+            'rare' => 21,
+            'epic' => 6,
             'legendary' => 1,
         ];
     }
@@ -87,15 +110,15 @@ class GameConfig
     public static function rewards(): array
     {
         return [
-            'win_coins_base'        => 65,
-            'loss_coins_base'       => 20,
-            'win_xp'                => 60,
-            'loss_xp'               => 20,
-            'draw_coins'            => 20, // Match nul (double K.O.) : lot de consolation
-            'draw_xp'               => 20,
-            'generate_xp'           => 10,
-            'lucky_spin_xp'         => 100,
-            'synergy_discover_xp'   => 80,
+            'win_coins_base' => 65,
+            'loss_coins_base' => 20,
+            'win_xp' => 60,
+            'loss_xp' => 20,
+            'draw_coins' => 20, // Match nul (double K.O.) : lot de consolation
+            'draw_xp' => 20,
+            'generate_xp' => 10,
+            'lucky_spin_xp' => 100,
+            'synergy_discover_xp' => 80,
             'legendary_discover_xp' => 150,
         ];
     }
@@ -139,10 +162,10 @@ class GameConfig
             'base_step_xp' => 100,
             'increment_xp' => 50,
             'titles' => [
-                1  => 'Néophyte des Étoiles',
-                3  => 'Voyageur Stellaire',
-                5  => 'Adepte de la Roue',
-                8  => 'Combattant Arcanique',
+                1 => 'Néophyte des Étoiles',
+                3 => 'Voyageur Stellaire',
+                5 => 'Adepte de la Roue',
+                8 => 'Combattant Arcanique',
                 10 => 'Vétéran de l\'Arène',
                 15 => 'Seigneur de Guerre',
                 20 => 'Maître du Destin',

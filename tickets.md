@@ -1,9 +1,9 @@
 # 🎫 WHEELBORN — Carnet de Bord des Tickets & Backlog de Développement
 
-> **Projet Universitaire Full-Stack** : Laravel 11 • Livewire 3 • Tailwind CSS • Alpine.js • SQLite  
+> **Projet Universitaire Full-Stack** : Laravel 13 • Livewire 4 • Tailwind CSS • Alpine.js • SQLite  
 > **Équipe de développement :** Nathanaël & Mathéo  
-> **Dernière mise à jour :** Octobre 2026  
-> **Suite de tests automatisés :** 189 tests, 784 assertions, 100% au vert ✅  
+> **Dernière mise à jour :** Décembre 2026  
+> **Suite de tests automatisés :** 257 tests, 84 719 assertions, 100% au vert ✅  
 > 
 > **Légende des priorités :**
 > - 🔴 **P0 (Bloquant / MVP)** : Indispensable au fonctionnement du jeu ou exigé par la soutenance.
@@ -21,7 +21,7 @@
 
 | Épic / Jalon | Priorité | Responsable | Tickets | Statut | Fichier Détaillé |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| **Épic 0 : Fondations, Roue & Équilibrage** | 🔴 P0 | 👥 Binôme | 5 | ⏳ Partiel (4/5) | [epic-00-fondations-roue.md](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-00-fondations-roue.md) |
+| **Épic 0 : Fondations, Roue & Équilibrage** | 🔴 P0 | 👥 Binôme | 5 | ✅ Terminé (100%) | [epic-00-fondations-roue.md](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-00-fondations-roue.md) |
 | **Épic 1 : Collection & Gestion d'Inventaire** | 🔴 P0 | 🧑‍💻 Nathanaël | 5 | ✅ Terminé (100%) | [epic-01-collection-inventaire.md](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-01-collection-inventaire.md) |
 | **Épic 2 : Moteur de Combat & Arène 1v1** | 🔴 P0 | 🧑‍💻 Mathéo | 6 | ✅ Terminé (100%) | [epic-02-moteur-combat-arene.md](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-02-moteur-combat-arene.md) |
 | **Épic 3 : Système d'Élo FIDE & Classement** | 🔴 P0 | 🧑‍💻 Mathéo | 6 | ✅ Terminé (100%) | [epic-03-elo-fide-matchmaking.md](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-03-elo-fide-matchmaking.md) |
@@ -29,12 +29,12 @@
 | **Épic 5 : Game Feel, Rendu Visuel & Paper Doll** | 🟡 P1 | 👥 Binôme | 5 | ⏳ En cours (3/5) | [epic-05-paperdoll-et-da-cosmique.md](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-05-paperdoll-et-da-cosmique.md) |
 | **Épic 6 : Robustesse, Concurrence & Sécurité** | 🔴 P0 | 🧑‍💻 Nathanaël | 6 | ✅ Terminé (100%) | [epic-06-robustesse-concurrence-securite.md](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-06-robustesse-concurrence-securite.md) |
 | **Épic 7 : Outils Soutenance, Admin & Démo** | 🔴 P0 | 🧑‍💻 Nathanaël | 3 | ✅ Terminé (100%) | [epic-07-outils-admin-godmode-seeder.md](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-07-outils-admin-godmode-seeder.md) |
-| **Épic 8 : Tests Automatisés & QA** | 🟡 P1 | 👥 Binôme | 5 | ⏳ Partiel (4/5) | [epic-08-tests-qa-phpunit.md](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-08-tests-qa-phpunit.md) |
+| **Épic 8 : Tests Automatisés & QA** | 🟡 P1 | 👥 Binôme | 5 | ✅ Terminé (100%) | [epic-08-tests-qa-phpunit.md](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-08-tests-qa-phpunit.md) |
 | **Épic 9 : Profil Joueur, Niveaux & Vitrine** | 🔴 P0 | 🧑‍💻 Nathanaël | 5 | ✅ Terminé (100%) | [epic-09-profil-joueur-vitrine-social.md](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-09-profil-joueur-vitrine-social.md) |
 
 ---
 
-## 🎯 Backlog Actif — Tickets Restants à Réaliser (5)
+## 🎯 Backlog Actif — Tickets Restants à Réaliser (3)
 
 Les spécifications complètes de chaque ticket en cours sont consultables dans le sous-dossier [tickets/todo/](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/todo) :
 
@@ -51,15 +51,15 @@ Les spécifications complètes de chaque ticket en cours sont consultables dans 
 
 L'historique complet, les critères d'acceptation validés et les tests associés sont documentés dans [tickets/done/](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done) :
 
-- 🏛️ [Épic 0 : Fondations, Roue & Architecture (T0.1 à T0.4)](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-00-fondations-roue.md)
+- 🏛️ [Épic 0 : Fondations, Roue & Architecture (T0.1 à T0.5)](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-00-fondations-roue.md)
 - 🗃️ [Épic 1 : Collection & Gestion d'Inventaire (T1.1 à T1.5)](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-01-collection-inventaire.md)
 - ⚔️ [Épic 2 : Moteur de Combat & Arène 1v1 (T2.1 à T2.6)](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-02-moteur-combat-arene.md)
 - 🏆 [Épic 3 : Système d'Élo FIDE & Classement (T3.1 à T3.6)](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-03-elo-fide-matchmaking.md)
 - 🏛️ [Épic 4 : Atelier & Économie Circulaire (T4.1 à T4.5)](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-04-atelier-economie-circulaire.md)
 - 🎨 [Épic 5 : Paper Doll V2 & Direction Artistique Cosmique (T5.1 & T5.5)](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-05-paperdoll-et-da-cosmique.md)
 - 🛡️ [Épic 6 : Robustesse, Concurrence & Sécurité (T6.1 à T6.6)](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-06-robustesse-concurrence-securite.md)
-- 🎓 [Épic 7 : Outils Admin, God Mode & Seeder Démo (T7.2 & T7.3)](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-07-outils-admin-godmode-seeder.md)
-- 🧪 [Épic 8 : Tests Automatisés & Assurance Qualité PHPUnit (T8.1, T8.3, T8.4, T8.5)](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-08-tests-qa-phpunit.md)
+- 🎓 [Épic 7 : Outils Admin, God Mode & Seeder Démo (T7.1 à T7.3)](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-07-outils-admin-godmode-seeder.md)
+- 🧪 [Épic 8 : Tests Automatisés & Assurance Qualité PHPUnit (T8.1 à T8.5)](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-08-tests-qa-phpunit.md)
 - 🛡️ [Épic 9 : Profil Joueur, Niveaux, Vitrine & Social (T9.1 à T9.5)](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-09-profil-joueur-vitrine-social.md)
 
 ---
@@ -76,5 +76,5 @@ graph TD
     B & C --> G["Binôme : Épic 5 - Paper Doll & Polish Visuel ⏳"]
     B & D --> J["Nathanaël : Épic 9 - Profil Joueur, Niveaux & Vitrine ✅"]
     E & F & J --> H["Nathanaël : Épic 7 - Démo Soutenance & God Mode ✅"]
-    H --> I["Binôme : Épic 8 - Tests PHPUnit (189 tests ✅)"]
+    H --> I["Binôme : Épic 8 - Tests PHPUnit (257 tests ✅)"]
 ```

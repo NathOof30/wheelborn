@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Data\GameConfig;
 use App\Data\PowerData;
 use App\Data\SynergyData;
 use App\Data\WeaponData;
@@ -21,25 +22,38 @@ class BattleEngineService
     public const DRAW = 'draw';
 
     private const MIN_DAMAGE = 5;
+
     private const BASE_CRIT_MULTIPLIER = 1.5;
+
     private const MAX_CRIT_CHANCE = 0.75;
+
     private const MAX_DODGE_CHANCE = 0.60;
 
     // Stat Chance : dérivée de la vitesse si le combattant n'en fournit pas
     private const LUCK_MIN = 5;
+
     private const LUCK_MAX = 25;
+
     private const LUCK_CRIT_PER_POINT = 0.004;
+
     private const LUCK_DODGE_PER_POINT = 0.003;
 
     private const ALIEN_INNATE_DODGE = 0.08;
+
     private const VAMPIRE_LIFESTEAL = 0.12;
+
     private const ICE_SLOW_TURNS = 2;
+
     private const CHAOS_SHIFT_MIN = -10;
+
     private const CHAOS_SHIFT_MAX = 20;
 
     private Randomizer $rng;
+
     private array $fighters = [];
+
     private array $log = [];
+
     private int $turn = 0;
 
     // ─── Simulation ──────────────────────────────────────────────────────
@@ -62,7 +76,7 @@ class BattleEngineService
         $this->turn = 0;
         $this->fighters = [
             'challenger' => $this->buildFighter($challenger, 'challenger'),
-            'opponent'   => $this->buildFighter($opponent, 'opponent'),
+            'opponent' => $this->buildFighter($opponent, 'opponent'),
         ];
 
         foreach ($this->fighters as $key => $fighter) {
@@ -79,8 +93,8 @@ class BattleEngineService
 
         $reason = match ($winner) {
             self::DRAW => 'double_ko',
-            null       => 'turn_limit',
-            default    => 'ko',
+            null => 'turn_limit',
+            default => 'ko',
         };
 
         // Sécurité anti-boucle infinie : décision aux PV restants
@@ -89,13 +103,13 @@ class BattleEngineService
         $this->logEnd($winner, $reason);
 
         return [
-            'seed'      => $seed,
-            'winner'    => $winner,
+            'seed' => $seed,
+            'winner' => $winner,
             'winner_id' => $winner === self::DRAW ? null : $this->fighters[$winner]['id'],
-            'turns'     => $this->turn,
-            'reason'    => $reason,
-            'fighters'  => array_map(fn (array $f) => array_intersect_key($f, array_flip(['id', 'name', 'hp', 'max_hp', 'luck'])), $this->fighters),
-            'log'       => $this->log,
+            'turns' => $this->turn,
+            'reason' => $reason,
+            'fighters' => array_map(fn (array $f) => array_intersect_key($f, array_flip(['id', 'name', 'hp', 'max_hp', 'luck'])), $this->fighters),
+            'log' => $this->log,
         ];
     }
 
@@ -136,32 +150,32 @@ class BattleEngineService
         $speed = (int) $data['speed'];
 
         return [
-            'id'            => $data['id'] ?? null,
-            'name'          => $data['name'] ?? ucfirst($key),
-            'race_id'       => $data['race_id'],
-            'power_id'      => $data['power_id'],
-            'weapon'        => $weapon,
-            'power_effect'  => $power['effect'] ?? [],
-            'effects'       => $effects,
-            'max_hp'        => $maxHp,
-            'hp'            => $maxHp,
-            'shield'        => (int) round(($effects['shield_hp'] ?? 0) * ($weapon['magic_empower'] ?? 1.0)),
-            'strength'      => (int) $data['strength'],
-            'speed'         => $speed,
-            'defense'       => (int) $data['defense'],
+            'id' => $data['id'] ?? null,
+            'name' => $data['name'] ?? ucfirst($key),
+            'race_id' => $data['race_id'],
+            'power_id' => $data['power_id'],
+            'weapon' => $weapon,
+            'power_effect' => $power['effect'] ?? [],
+            'effects' => $effects,
+            'max_hp' => $maxHp,
+            'hp' => $maxHp,
+            'shield' => (int) round(($effects['shield_hp'] ?? 0) * ($weapon['magic_empower'] ?? 1.0)),
+            'strength' => (int) $data['strength'],
+            'speed' => $speed,
+            'defense' => (int) $data['defense'],
             'base_strength' => (int) $data['strength'],
-            'base_speed'    => $speed,
-            'luck'          => (int) ($data['luck'] ?? $this->clamp((int) round(self::LUCK_MIN + $speed * 0.2), self::LUCK_MIN, self::LUCK_MAX)),
-            'attacks_made'  => 0,
-            'stealth_ready' => !empty($power['effect']['first_turn_dodge']),
+            'base_speed' => $speed,
+            'luck' => (int) ($data['luck'] ?? $this->clamp((int) round(self::LUCK_MIN + $speed * 0.2), self::LUCK_MIN, self::LUCK_MAX)),
+            'attacks_made' => 0,
+            'stealth_ready' => ! empty($power['effect']['first_turn_dodge']),
             'pending_crush' => false,
-            'stunned'       => false,
-            'frozen'        => false,
-            'slowed_until'  => 0,
-            'slow_percent'  => 0,
-            'burn'          => null,
-            'poison'        => null,
-            'bleed'         => null,
+            'stunned' => false,
+            'frozen' => false,
+            'slowed_until' => 0,
+            'slow_percent' => 0,
+            'burn' => null,
+            'poison' => null,
+            'bleed' => null,
         ];
     }
 
@@ -176,11 +190,11 @@ class BattleEngineService
         foreach ($synergies as $synergy) {
             foreach ($synergy['effects'] as $name => $value) {
                 $merged[$name] = match (true) {
-                    !isset($merged[$name]) => $value,
-                    is_bool($value)        => $merged[$name] || $value,
+                    ! isset($merged[$name]) => $value,
+                    is_bool($value) => $merged[$name] || $value,
                     in_array($name, ['damage_multiplier', 'spell_damage_multiplier', 'burn_damage_boost']) => $merged[$name] * $value,
                     in_array($name, ['crit_multiplier', 'first_crit_multiplier']) => max($merged[$name], $value),
-                    default                => $merged[$name] + $value,
+                    default => $merged[$name] + $value,
                 };
             }
         }
@@ -195,9 +209,18 @@ class BattleEngineService
         $self = &$this->fighters[$key];
 
         // Singularité Vivante : force et vitesse mutent à chaque tour
-        if (!empty($self['effects']['chaos_shifting'])) {
-            $self['strength'] = $this->clamp($self['base_strength'] + $this->rng->getInt(self::CHAOS_SHIFT_MIN, self::CHAOS_SHIFT_MAX), 15, 100);
-            $self['speed'] = $this->clamp($self['base_speed'] + $this->rng->getInt(self::CHAOS_SHIFT_MIN, self::CHAOS_SHIFT_MAX), 10, 100);
+        if (! empty($self['effects']['chaos_shifting'])) {
+            $bounds = GameConfig::statBounds();
+            $self['strength'] = $this->clamp(
+                $self['base_strength'] + $this->rng->getInt(self::CHAOS_SHIFT_MIN, self::CHAOS_SHIFT_MAX),
+                $bounds['strength']['min'],
+                $bounds['strength']['max']
+            );
+            $self['speed'] = $this->clamp(
+                $self['base_speed'] + $this->rng->getInt(self::CHAOS_SHIFT_MIN, self::CHAOS_SHIFT_MAX),
+                $bounds['speed']['min'],
+                $bounds['speed']['max']
+            );
             $this->log('mutation', $key, null, null, "{$self['name']} mute : Force {$self['strength']}, Vitesse {$self['speed']}.");
         }
 
@@ -210,7 +233,7 @@ class BattleEngineService
         }
 
         // Infection Artificielle : corrosion interne
-        if (!empty($self['effects']['self_corrosion_damage'])) {
+        if (! empty($self['effects']['self_corrosion_damage'])) {
             $lost = $this->applyDamage($key, $self['effects']['self_corrosion_damage']);
             $this->log('corrosion', $key, $key, $lost, "{$self['name']} subit {$lost} dégâts de corrosion interne.");
         }
@@ -239,12 +262,12 @@ class BattleEngineService
         $tie = $challengerSpeed === $opponentSpeed;
 
         $first = match (true) {
-            $tie                             => $this->coinFlip(),
+            $tie => $this->coinFlip(),
             $challengerSpeed > $opponentSpeed => 'challenger',
-            default                          => 'opponent',
+            default => 'opponent',
         };
 
-        $this->log('initiative', $first, $this->other($first), null, "Tour {$this->turn} — {$this->fighters[$first]['name']} prend l'initiative ({$challengerSpeed} vs {$opponentSpeed})" . ($tie ? ' (égalité, tirage au sort)' : '') . '.');
+        $this->log('initiative', $first, $this->other($first), null, "Tour {$this->turn} — {$this->fighters[$first]['name']} prend l'initiative ({$challengerSpeed} vs {$opponentSpeed})".($tie ? ' (égalité, tirage au sort)' : '').'.');
 
         return [$first, $this->other($first)];
     }
@@ -257,6 +280,7 @@ class BattleEngineService
             $state = $attacker['frozen'] ? 'gelé' : 'étourdi';
             $attacker['stunned'] = $attacker['frozen'] = false;
             $this->log('skip', $attackerKey, null, null, "{$attacker['name']} est {$state} et passe son tour.");
+
             return;
         }
 
@@ -272,40 +296,41 @@ class BattleEngineService
 
         if ($this->tryDodge($attackerKey, $defenderKey)) {
             // Masse Déplacée : le golem réapparaît et écrase sa cible au coup suivant
-            if (!empty($defender['effects']['crush_bonus_damage'])) {
+            if (! empty($defender['effects']['crush_bonus_damage'])) {
                 $defender['pending_crush'] = true;
             }
             // Distorsion Spatiale : contre-attaque immédiate (jamais en chaîne)
-            if (!$isCounter && !empty($defender['effects']['counter_on_dodge'])) {
+            if (! $isCounter && ! empty($defender['effects']['counter_on_dodge'])) {
                 $this->log('counter', $defenderKey, $attackerKey, null, "{$defender['name']} surgit de la faille et contre-attaque !");
                 $this->attack($defenderKey, $attackerKey, true);
             }
+
             return;
         }
 
         // Dégâts bruts atténués par la défense ennemie
-        $defense = $defender['defense'] * (!empty($attacker['effects']['acid_poison']) ? 0.7 : 1.0);
+        $defense = $defender['defense'] * (! empty($attacker['effects']['acid_poison']) ? 0.7 : 1.0);
         $damage = max(self::MIN_DAMAGE, 0.75 * $attacker['strength'] - 0.38 * $defense + $this->rng->getInt(-3, 3));
 
         $multiplier = $attacker['effects']['damage_multiplier'] ?? 1.0;
         $tags = [];
 
-        if ($isFirstAttack && !empty($attacker['weapon']['first_strike_bonus'])) {
+        if ($isFirstAttack && ! empty($attacker['weapon']['first_strike_bonus'])) {
             $multiplier *= 1 + $attacker['weapon']['first_strike_bonus'];
             $tags[] = 'estoc fulgurant';
         }
-        if (!empty($attacker['weapon']['speed_advantage_bonus']) && $this->effectiveSpeed($attackerKey) > $this->effectiveSpeed($defenderKey)) {
+        if (! empty($attacker['weapon']['speed_advantage_bonus']) && $this->effectiveSpeed($attackerKey) > $this->effectiveSpeed($defenderKey)) {
             $multiplier *= 1 + $attacker['weapon']['speed_advantage_bonus'];
             $tags[] = 'opportunisme';
         }
         if (($defender['power_effect']['type'] ?? null) === 'gravity') {
             $multiplier *= 1 - $defender['power_effect']['damage_reduction_percent'] / 100;
         }
-        if (!empty($defender['effects']['damage_reduction'])) {
+        if (! empty($defender['effects']['damage_reduction'])) {
             $multiplier *= 1 - $defender['effects']['damage_reduction'];
             $tags[] = 'parade';
         }
-        if (!empty($attacker['effects']['unstable_volatility'])) {
+        if (! empty($attacker['effects']['unstable_volatility'])) {
             $multiplier *= $this->rng->getFloat(0.5, 2.2);
             $tags[] = 'choc thermique';
         }
@@ -313,7 +338,7 @@ class BattleEngineService
         [$isCrit, $critMultiplier] = $this->rollCrit($attackerKey, $isFirstAttack);
 
         // Supraconducteur : les critiques électriques adverses rechargent au lieu de nuire
-        if ($isCrit && $attacker['power_id'] === 'lightning' && !empty($defender['effects']['lightning_heal'])) {
+        if ($isCrit && $attacker['power_id'] === 'lightning' && ! empty($defender['effects']['lightning_heal'])) {
             $isCrit = false;
             $healed = $this->heal($defenderKey, $defender['effects']['lightning_heal']);
             $this->log('absorb', $defenderKey, $attackerKey, $healed, "{$defender['name']} absorbe la décharge électrique (+{$healed} PV).");
@@ -331,7 +356,7 @@ class BattleEngineService
         }
 
         $lost = $this->applyDamage($defenderKey, $damage);
-        $suffix = $tags ? ' [' . implode(', ', $tags) . ']' : '';
+        $suffix = $tags ? ' ['.implode(', ', $tags).']' : '';
         $this->log($isCrit ? 'crit' : 'hit', $attackerKey, $defenderKey, $damage, $isCrit
             ? "COUP CRITIQUE ! {$attacker['name']} inflige {$damage} dégâts à {$defender['name']} (x{$critMultiplier}){$suffix}."
             : "{$attacker['name']} inflige {$damage} dégâts à {$defender['name']}{$suffix}.");
@@ -353,7 +378,7 @@ class BattleEngineService
         $defender = &$this->fighters[$defenderKey];
 
         // Pointe Gravitationnelle : la cible est clouée au sol
-        if (!empty($attacker['effects']['pierce_dodge'])) {
+        if (! empty($attacker['effects']['pierce_dodge'])) {
             return false;
         }
 
@@ -361,6 +386,7 @@ class BattleEngineService
         if ($defender['stealth_ready']) {
             $defender['stealth_ready'] = false;
             $this->log('dodge', $defenderKey, $attackerKey, null, "{$defender['name']} est invisible : le coup de {$attacker['name']} frappe le vide.");
+
             return true;
         }
 
@@ -370,11 +396,12 @@ class BattleEngineService
             + ($defender['effects']['dodge_bonus'] ?? 0)
             + ($defender['effects']['heavy_crush_dodge_bonus'] ?? 0);
 
-        if (!$this->chance(min(self::MAX_DODGE_CHANCE, $chance))) {
+        if (! $this->chance(min(self::MAX_DODGE_CHANCE, $chance))) {
             return false;
         }
 
         $this->log('dodge', $defenderKey, $attackerKey, null, "{$defender['name']} esquive l'attaque de {$attacker['name']} !");
+
         return true;
     }
 
@@ -427,7 +454,7 @@ class BattleEngineService
         }
 
         // Brûlure (Feu, ou Combustion Glacée)
-        if ($type === 'burn' || !empty($attacker['effects']['applies_both_burn_and_freeze'])) {
+        if ($type === 'burn' || ! empty($attacker['effects']['applies_both_burn_and_freeze'])) {
             $burn = $type === 'burn' ? $effect : PowerData::find('fire')['effect'];
             $damage = (int) round($burn['damage_per_turn'] * $elementalBoost * ($attacker['effects']['burn_damage_boost'] ?? 1.0));
             $this->inflictDot($attackerKey, $defenderKey, 'burn', $damage, $burn['duration'] + $dotBonusTurns, 0, "{$defender['name']} s'embrase ({$damage}/tour).");
@@ -509,9 +536,9 @@ class BattleEngineService
         // Double K.O. (ex : poisons mutuels en début de tour) : match nul
         return match (true) {
             $challengerDown && $opponentDown => self::DRAW,
-            $challengerDown                  => 'opponent',
-            $opponentDown                    => 'challenger',
-            default                          => null,
+            $challengerDown => 'opponent',
+            $opponentDown => 'challenger',
+            default => null,
         };
     }
 
@@ -520,6 +547,7 @@ class BattleEngineService
     {
         if ($winner === self::DRAW) {
             $this->log('end', null, null, null, 'Égalité sanglante ! Les deux combattants s\'effondrent en même temps.');
+
             return;
         }
 
@@ -528,7 +556,7 @@ class BattleEngineService
 
         $this->log('end', $winner, $loser, null, $reason === 'ko'
             ? "{$this->fighters[$loser]['name']} est vaincu ! {$winnerName} remporte le duel."
-            : 'Limite de ' . self::MAX_TURNS . " tours atteinte : {$winnerName} l'emporte aux points.");
+            : 'Limite de '.self::MAX_TURNS." tours atteinte : {$winnerName} l'emporte aux points.");
     }
 
     private function decideOnPoints(): string
@@ -538,8 +566,8 @@ class BattleEngineService
 
         return match (true) {
             $challengerRatio === $opponentRatio => $this->coinFlip(),
-            $challengerRatio > $opponentRatio   => 'challenger',
-            default                             => 'opponent',
+            $challengerRatio > $opponentRatio => 'challenger',
+            default => 'opponent',
         };
     }
 
@@ -572,15 +600,15 @@ class BattleEngineService
     private function log(string $type, ?string $actor, ?string $target, ?int $value, string $message): void
     {
         $this->log[] = [
-            'turn'    => $this->turn,
-            'type'    => $type,
-            'actor'   => $actor,
-            'target'  => $target,
-            'value'   => $value,
+            'turn' => $this->turn,
+            'type' => $type,
+            'actor' => $actor,
+            'target' => $target,
+            'value' => $value,
             'message' => $message,
-            'hp'      => [
+            'hp' => [
                 'challenger' => $this->fighters['challenger']['hp'],
-                'opponent'   => $this->fighters['opponent']['hp'],
+                'opponent' => $this->fighters['opponent']['hp'],
             ],
         ];
     }
