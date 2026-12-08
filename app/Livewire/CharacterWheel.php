@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Livewire;
 
+use App\Data\GameConfig;
 use App\Data\PowerData;
 use App\Data\RaceData;
 use App\Data\SynergyData;
@@ -167,6 +168,7 @@ class CharacterWheel extends Component
 
         $this->spinCharges = (int) $user->spin_charges;
         $this->maxCharges = $this->isAdmin ? 999 : 3;
+        $this->pityMax = GameConfig::pityThreshold();
         $this->pityCounter = (int) $user->pity_counter;
         $this->coins = (int) $user->coins;
         $this->elo = (int) $user->elo;
@@ -610,10 +612,11 @@ class CharacterWheel extends Component
             return;
         }
 
-        auth()->user()->update(['pity_counter' => 10]);
+        $pityThreshold = GameConfig::pityThreshold();
+        auth()->user()->update(['pity_counter' => $pityThreshold]);
         $this->refreshState();
         $this->dispatchStatsUpdated();
-        $this->notify('✨ Jauge de chance maximisée à 10/10 ! Le prochain spin est un Super Spin !', 'success');
+        $this->notify("✨ Jauge de chance maximisée à {$pityThreshold}/{$pityThreshold} ! Le prochain spin est un Super Spin !", 'success');
     }
 
     public function adminResetPity(): void
@@ -738,28 +741,34 @@ class CharacterWheel extends Component
     #[Computed]
     public function adminPreviewCard(): array
     {
-        $race = RaceData::find($this->adminSelectedRace);
-        $weapon = WeaponData::find($this->adminSelectedWeapon);
+        $race = RaceData::find($this->adminSelectedRace) ?? RaceData::all()[0];
+        $weapon = WeaponData::find($this->adminSelectedWeapon) ?? WeaponData::all()[0];
         $synergies = $this->adminDetectedSynergies;
+        $rarity = Rarity::tryFrom($this->adminSelectedRarity) ?? Rarity::Rare;
+        $isUnstable = collect($synergies)->contains('is_unstable', true);
 
-        $hp = max(30, min(140, 70 + (int) ($race['mods']['hp'] ?? 0) + (int) ($weapon['mods']['hp'] ?? 0)));
-        $str = max(15, min(100, 60 + (int) ($race['mods']['strength'] ?? 0) + (int) ($weapon['mods']['strength'] ?? 0)));
-        $spd = max(10, min(100, 55 + (int) ($race['mods']['speed'] ?? 0) + (int) ($weapon['mods']['speed'] ?? 0)));
-        $def = max(10, min(100, 55 + (int) ($race['mods']['defense'] ?? 0) + (int) ($weapon['mods']['defense'] ?? 0)));
+        $generator = app(CharacterGeneratorService::class);
+        $forgeBonus = auth()->check()
+            ? app(WorkshopService::class)->heroForgeBonus(auth()->user())
+            : ['hp' => 0, 'strength' => 0];
+
+        $stats = $generator->previewStats($race, $weapon, $synergies, $rarity, $forgeBonus);
+        $powerScore = $generator->calculatePowerScore($stats, $synergies, $isUnstable);
 
         return app(FolioCardPresenter::class)->present([
-            'id' => 'admin-preview-'.$this->adminSelectedRace.'-'.$this->adminSelectedWeapon.'-'.$this->adminSelectedPower.'-'.$this->adminSelectedRarity,
+            'id' => 'admin-preview-'.$this->adminSelectedRace.'-'.$this->adminSelectedWeapon.'-'.$this->adminSelectedPower.'-'.$rarity->value,
             'name' => 'Aperçu · '.($race['name'] ?? ucfirst($this->adminSelectedRace)),
             'race_id' => $this->adminSelectedRace,
             'weapon_id' => $this->adminSelectedWeapon,
             'power_id' => $this->adminSelectedPower,
-            'rarity' => $this->adminSelectedRarity,
-            'hp' => $hp,
-            'max_hp' => $hp,
-            'strength' => $str,
-            'speed' => $spd,
-            'defense' => $def,
-            'power_score' => min(100, max(20, (int) round(($hp * 0.24) + ($str * 0.32) + ($def * 0.24) + ($spd * 0.20) + (count($synergies) * 3)))),
+            'rarity' => $rarity->value,
+            'hp' => $stats['hp'],
+            'max_hp' => $stats['hp'],
+            'strength' => $stats['strength'],
+            'speed' => $stats['speed'],
+            'defense' => $stats['defense'],
+            'power_score' => $powerScore,
+            'is_unstable' => $isUnstable,
             'synergies_data' => $synergies,
         ]);
     }

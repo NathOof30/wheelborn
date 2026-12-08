@@ -2,13 +2,15 @@
 
 namespace Tests\Unit;
 
-use Tests\TestCase;
-use App\Services\BattleEngineService;
-use App\Services\ArenaService;
+use App\Enums\PowerTier;
+use App\Enums\Rarity;
 use App\Models\Battle;
-use App\Models\User;
 use App\Models\Character;
+use App\Models\User;
+use App\Services\ArenaService;
+use App\Services\BattleEngineService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
 
 class BattleEngineServiceTest extends TestCase
 {
@@ -19,7 +21,7 @@ class BattleEngineServiceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->engine = new BattleEngineService();
+        $this->engine = new BattleEngineService;
     }
 
     /**
@@ -370,7 +372,7 @@ class BattleEngineServiceTest extends TestCase
         $outcome = $this->engine->simulate($vampire, $victim, 555);
 
         $lifestealLog = collect($outcome['log'])->firstWhere('type', 'lifesteal');
-        $this->assertNotNull($lifestealLog, "Le vol de vie du vampire doit être enregistré dans les logs");
+        $this->assertNotNull($lifestealLog, 'Le vol de vie du vampire doit être enregistré dans les logs');
         $this->assertGreaterThan(0, $lifestealLog['value']);
         $this->assertStringContainsString('draine', $lifestealLog['message']);
     }
@@ -416,7 +418,7 @@ class BattleEngineServiceTest extends TestCase
             }
         }
 
-        $this->assertTrue($foundStun, "Le marteau doit déclencher au moins un étourdissement");
+        $this->assertTrue($foundStun, 'Le marteau doit déclencher au moins un étourdissement');
     }
 
     /**
@@ -457,7 +459,7 @@ class BattleEngineServiceTest extends TestCase
         $this->assertStringContainsString('s\'embrase', $applied['message']);
 
         $burnDamage = collect($outcome['log'])->firstWhere('type', 'burn');
-        $this->assertNotNull($burnDamage, "Des dégâts de brûlure doivent être subis en début de tour");
+        $this->assertNotNull($burnDamage, 'Des dégâts de brûlure doivent être subis en début de tour');
     }
 
     /**
@@ -476,14 +478,14 @@ class BattleEngineServiceTest extends TestCase
             'race_id' => 'human',
             'weapon_id' => 'sword',
             'power_id' => 'fire',
-            'power_tier' => \App\Enums\PowerTier::Common,
+            'power_tier' => PowerTier::Common,
             'hp' => 90,
             'max_hp' => 90,
             'strength' => 60,
             'speed' => 55,
             'defense' => 45,
             'power_score' => 250,
-            'rarity' => \App\Enums\Rarity::Common,
+            'rarity' => Rarity::Common,
             'is_lucky_spin' => false,
             'is_unstable' => false,
             'synergies_data' => [],
@@ -501,7 +503,7 @@ class BattleEngineServiceTest extends TestCase
         $this->assertNotNull($battle);
 
         // 1. Le combat doit être authentique
-        $this->assertTrue($arena->isAuthentic($battle), "Le combat original doit être certifié authentique");
+        $this->assertTrue($arena->isAuthentic($battle), 'Le combat original doit être certifié authentique');
 
         // 2. Si on modifie le journal, l'authenticité échoue
         $tamperedLog = $battle->turns_log;
@@ -513,5 +515,50 @@ class BattleEngineServiceTest extends TestCase
         $battle->refresh();
         $battle->winner_id = 'faux-vainqueur-id';
         $this->assertFalse($arena->isAuthentic($battle), "Un combat avec vainqueur falsifié doit échouer l'audit anti-triche");
+    }
+
+    public function test_chaos_shifting_respects_raised_stat_cap_of_120(): void
+    {
+        $mutant = [
+            'id' => 'mut',
+            'name' => 'Singularité',
+            'race_id' => 'mutant',
+            'weapon_id' => 'spear',
+            'power_id' => 'gravity',
+            'hp' => 160,
+            'max_hp' => 160,
+            'strength' => 115,
+            'speed' => 115,
+            'defense' => 90,
+        ];
+
+        $dummy = [
+            'id' => 'dum',
+            'name' => 'Cible',
+            'race_id' => 'golem',
+            'weapon_id' => 'sword',
+            'power_id' => 'fire',
+            'hp' => 250,
+            'max_hp' => 250,
+            'strength' => 20,
+            'speed' => 20,
+            'defense' => 80,
+        ];
+
+        $maxMutatedStrength = 0;
+        for ($seed = 1; $seed <= 25; $seed++) {
+            $outcome = $this->engine->simulate($mutant, $dummy, $seed);
+            foreach ($outcome['log'] as $entry) {
+                if (($entry['type'] ?? null) === 'mutation' && preg_match('/Force (\d+), Vitesse (\d+)/', (string) $entry['message'], $matches)) {
+                    $strength = (int) $matches[1];
+                    $speed = (int) $matches[2];
+                    $this->assertLessThanOrEqual(120, $strength);
+                    $this->assertLessThanOrEqual(120, $speed);
+                    $maxMutatedStrength = max($maxMutatedStrength, $strength);
+                }
+            }
+        }
+
+        $this->assertGreaterThan(100, $maxMutatedStrength);
     }
 }

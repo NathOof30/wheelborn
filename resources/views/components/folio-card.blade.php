@@ -27,20 +27,22 @@
         ->implode(' • ');
     $synergyEyebrow = $hasUnstable ? 'SYNERGIE · INSTABLE' : 'SYNERGIE · ACCORD';
 
+    $statBounds = \App\Data\GameConfig::statBounds();
+
     $hpVal = (int) ($folio['hp'] ?? 0);
-    $hpMax = max(140, $hpVal);
+    $hpMax = max((int) $statBounds['hp']['max'], $hpVal);
     $hpPct = min(100, (int) round(($hpVal / $hpMax) * 100));
 
     $strVal = (int) ($folio['strength'] ?? 0);
-    $strMax = max(100, $strVal);
+    $strMax = max((int) $statBounds['strength']['max'], $strVal);
     $strPct = min(100, (int) round(($strVal / $strMax) * 100));
 
     $spdVal = (int) ($folio['speed'] ?? 0);
-    $spdMax = max(100, $spdVal);
+    $spdMax = max((int) $statBounds['speed']['max'], $spdVal);
     $spdPct = min(100, (int) round(($spdVal / $spdMax) * 100));
 
     $defVal = (int) ($folio['defense'] ?? 0);
-    $defMax = max(100, $defVal);
+    $defMax = max((int) $statBounds['defense']['max'], $defVal);
     $defPct = min(100, (int) round(($defVal / $defMax) * 100));
 
     $abilities = $folio['abilities'] ?? [];

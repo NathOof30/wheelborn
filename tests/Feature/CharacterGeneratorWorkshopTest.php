@@ -113,9 +113,10 @@ class CharacterGeneratorWorkshopTest extends TestCase
             $forged = $this->generator()->generate($user);
 
             // Même tirage (même seed), seuls les bonus de la Forge diffèrent : +15 PV et +10 Force, dans les plafonds
+            $this->assertSame($base->rarity, $forged->rarity);
             $this->assertSame([$base->race_id, $base->weapon_id, $base->power_id], [$forged->race_id, $forged->weapon_id, $forged->power_id]);
-            $this->assertSame(min(140, $base->hp + 15), $forged->hp);
-            $this->assertSame(min(100, $base->strength + 10), $forged->strength);
+            $this->assertSame(min(160, $base->hp + 15), $forged->hp);
+            $this->assertSame(min(120, $base->strength + 10), $forged->strength);
             $this->assertSame($base->speed, $forged->speed);
             $this->assertSame($base->defense, $forged->defense);
         }

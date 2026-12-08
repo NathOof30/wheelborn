@@ -195,4 +195,32 @@ class CodexDesignSystemTest extends TestCase
         $this->get('/newda')->assertNotFound();
         $this->get('/newda/grimoire')->assertNotFound();
     }
+
+    public function test_folio_card_displays_raised_stat_bounds_and_three_digit_power_score(): void
+    {
+        $user = User::factory()->create();
+        $hero = Character::create([
+            'user_id' => $user->id,
+            'name' => 'Aurelius le Colosse',
+            'race_id' => 'golem',
+            'weapon_id' => 'hammer',
+            'power_id' => 'gravity',
+            'power_tier' => PowerTier::Mythic,
+            'hp' => 158,
+            'max_hp' => 158,
+            'strength' => 118,
+            'speed' => 80,
+            'defense' => 115,
+            'power_score' => 116,
+            'rarity' => Rarity::Legendary,
+            'recycle_value' => 240,
+            'pending_reveal' => false,
+        ]);
+
+        $html = Blade::render('<x-folio-card :card="$hero" />', ['hero' => $hero]);
+
+        $this->assertStringContainsString('/160', $html);
+        $this->assertStringContainsString('/120', $html);
+        $this->assertStringContainsString('>116<', $html);
+    }
 }

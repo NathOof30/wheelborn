@@ -2,9 +2,9 @@
 ## Armes, Races, Pouvoirs, Synergies & Équilibrage des Raretés
 
 > **Document de Référence Gameplay & Équilibrage Mathématique**  
-> **Version :** 1.1.0 — Octobre 2026  
+> **Version :** 1.2.0 — Décembre 2026  
 > **Auteurs :** Nathanaël & Mathéo (Équipe WheelBorn)  
-> **Moteur :** Laravel 11 • Livewire 3 • Tailwind CSS • SQLite  
+> **Moteur :** Laravel 13 • Livewire 4 • Tailwind CSS • SQLite  
 
 ---
 
@@ -29,7 +29,7 @@
 Dans **WheelBorn**, chaque héros est le produit unique de la combinaison de 3 rouleaux indépendants lors de l'invocation :
 $$\text{Combinaisons Possibles} = 8\text{ Races} \times 8\text{ Armes} \times 8\text{ Pouvoirs} = 512\text{ Archétypes Fondamentaux}$$
 
-Associés aux **jets de statistiques aléatoires** et aux **6 paliers de rareté**, le jeu propose des dizaines de milliers de cartes distinctes.
+Associés aux **jets de statistiques aléatoires** et aux **4 paliers de rareté**, le jeu propose des dizaines de milliers de cartes distinctes.
 
 Pour que le gameplay soit à la fois lisible, intuitif et stratégique pour le joueur :
 - **Chaque race** oriente la silhouette corporelle et impose un tempérament de base (ex: le Golem est lourd et résistant, l'Elfe est vif et fragile).
@@ -149,63 +149,49 @@ Ces combinaisons octroient un bonus au Power Score (+2) mais introduisent de la 
 
 ---
 
-## 7. Audit Critique : Le Paradoxe "Rareté vs Puissance Réelle"
+## 7. Audit Critique : Le Paradoxe "Rareté vs Puissance Réelle" (Résolu — T0.5)
 
-### 7.1. Diagnostic du Problème Actuel
+### 7.1. Diagnostic Historique (Avant T0.5)
 
-Actuellement dans [`CharacterGeneratorService.php`](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/app/Services/CharacterGeneratorService.php) :
-1. **Les statistiques brutes sont tirées en premier** :
-   ```php
-   $hp       = mt_rand(55, 75) + $race['mods']['hp'] + $weapon['mods']['hp'];
-   $strength = mt_rand(45, 70) + $race['mods']['strength'] + $weapon['mods']['strength'];
-   $speed    = mt_rand(40, 68) + $race['mods']['speed'] + $weapon['mods']['speed'];
-   $defense  = mt_rand(42, 68) + $race['mods']['defense'] + $weapon['mods']['defense'];
-   ```
-2. **Le Power Score est calculé à partir de ces stats** :
-   $$\text{Power} = (\text{Force} \times 0.32) + (\text{PV} \times 0.24) + (\text{Défense} \times 0.24) + (\text{Vitesse} \times 0.20)$$
-3. **La Rareté est tirée APRÈS COUP** selon des probabilités indépendantes (72% Commun, 21% Rare, 6% Épique, 1% Légendaire).
-
-#### ❌ La Conséquence Négative (Dissonance Cognitive) :
-- Un personnage **Commun** avec d'excellents jets naturels (ex: Golem + Marteau qui fait 75 PV, 70 Force, 68 Défense) peut atteindre un **Power Score de 265 pts**.
-- Un personnage **Légendaire** à 1% de chance ou tiré lors du Super Spin avec des jets moyens (ex: Humain + Dague à 55 PV, 48 Force) aura un **Power Score de 225 pts**.
-- **Pour le joueur, c'est incompréhensible et frustrant** : la rareté d'une carte est universellement perçue dans les jeux comme un gage de supériorité martiale. Obtenir une carte dorée Légendaire plus faible qu'une carte grise Commune brise l'excitation du tirage.
+Auparavant dans [`CharacterGeneratorService.php`](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/app/Services/CharacterGeneratorService.php), les statistiques brutes étaient tirées indépendamment et la rareté n'était déterminée qu'après coup (72 % Commun, 21 % Rare, 6 % Épique, 1 % Légendaire). Une carte Commune avec de très bons jets naturels pouvait ainsi surpasser une carte Légendaire, créant une dissonance pour le joueur.
 
 ---
 
-### 7.2. Solutions d'Équilibrage Recommandées pour le Ticket T0.5
+### 7.2. Équilibrage Actif (Ticket T0.5 Implémenté)
 
-Pour résoudre définitivement ce problème, trois approches complémentaires sont recommandées :
+La rareté est désormais tirée **en amont** du calcul des statistiques (`rollRarity()`), puis appliquée comme **multiplicateur martial** complété par des **planchers garantis** :
 
-#### Solution Recommandée : Multiplicateur Statistique & Plancher Garanti par Rareté
-Lors de la génération, le tirage de la Rareté doit s'effectuer **en amont** du calcul des statistiques et agir comme un **coefficient d'amplification martial** :
-
-| Rareté | Badge Visuel | Plancher de Base Garanti | Multiplicateur Global de Stats | Power Score Moyen Cible |
+| Rareté | Badge Visuel | Plancher Garanti | Multiplicateur Global de Stats | Power Score Moyen Indicatif |
 | :--- | :---: | :---: | :---: | :---: |
-| **Commun** | Gris ardoise | Stats normales | **× 1.00** | ~ 210 - 240 pts |
-| **Rare** | Cyan lumineux | Au moins 1 stat $\ge 70$ | **× 1.10** (+10%) | ~ 235 - 265 pts |
-| **Épique** | Violet mystique | Au moins 2 stats $\ge 75$ | **× 1.22** (+22%) | ~ 260 - 290 pts |
-| **Légendaire** | Or flamboyant | Toutes stats $\ge 65$ & 1 stat $\ge 85$ | **× 1.35** (+35%) | ~ 285 - 330 pts |
+| **Commun** | Argile | Stats normales | **× 1.00** | ~ 71 pts |
+| **Rare** | Outremer | Stats scalées | **× 1.10** (+10 %) | ~ 78 pts |
+| **Épique** | Pourpre | Toutes stats $\ge 45$ | **× 1.22** (+22 %) | ~ 86 pts |
+| **Légendaire** | Or | Toutes stats $\ge 65$ & au moins 2 stats $\ge 80$ | **× 1.35** (+35 %) | ~ 97 pts |
 
-#### Avantages de cette Réforme :
-1. **Hiérarchie respectée à 100%** : Une carte Légendaire surpasse systématiquement une carte Commune.
-2. **Satisfaction d'obtention maximale** : Le Super Spin 10/10 garantit une unité d'élite réellement redoutable en arène de combat.
-3. **Valeur de recyclage cohérente** : La formule actuelle multiplie déjà l'or de recyclage par la rareté ($\times 1.50$ pour un Légendaire), ce qui sera désormais parfaitement justifié par sa puissance.
+#### Garanties Obtenues :
+1. **Hiérarchie respectée** : $E[\text{Power}(\text{Légendaire})] > E[\text{Power}(\text{Épique})] > E[\text{Power}(\text{Rare})] > E[\text{Power}(\text{Commun})]$ et le Power Score minimal absolu d'une carte Légendaire (`72`) dépasse strictement la médiane Commune (~`71`).
+2. **Satisfaction du Super Spin 10/10** : 0 % Commun, 0 % pouvoir commun, garantie d'une unité d'élite réellement supérieure en arène.
+3. **Recyclage cohérent** : la valeur de recyclage (`×1.00 / ×1.15 / ×1.30 / ×1.50`) reflète la hiérarchie réelle de puissance.
 
 ---
 
 ## 8. Formules Mathématiques Complètes du Moteur
 
 ### 8.1. Statistiques Finales du Héros
-$$\text{Stat Finale} = \text{Clamp}\Big( \big( \text{JetBase} + \text{ModRace} + \text{ModArme} + \text{BonusSynergie} \big) \times \text{CoeffRareté},\ \text{Min},\ \text{Max} \Big)$$
-
-- Bornes de sécurité :
-  - $\text{PV} \in [30 ; 160]$
-  - $\text{Force} \in [15 ; 120]$
-  - $\text{Vitesse} \in [10 ; 120]$
-  - $\text{Défense} \in [10 ; 120]$
+1. **Brut** : $\text{Brut} = \text{JetBase} + \text{ModRace} + \text{ModArme} + \text{VarianceMutant} + \text{BonusSynergie}$
+2. **Scaling martial** : $\text{Scalé} = \text{Arrondi}(\text{Brut} \times \text{CoeffRareté})$
+3. **Planchers** : application de `all_min` puis promotion des `top_count` meilleures stats à `top_min` (départage déterministe : `Force > PV > Défense > Vitesse`)
+4. **Bonus post-planchers** : ajout de la **Forge des Héros** (`+3 PV / +2 Force` par niveau pour les joueurs) ou du bonus de ligue (`statBonus` pour les Fantômes d'Arène)
+5. **Clamp final** (`GameConfig::statBounds()`) :
+   - $\text{PV} \in [30 ; 160]$
+   - $\text{Force} \in [15 ; 120]$
+   - $\text{Vitesse} \in [10 ; 120]$
+   - $\text{Défense} \in [10 ; 120]$
 
 ### 8.2. Score de Puissance (Power Score)
-$$\text{Power Score} = \text{Arrondi}\Big( (\text{Force} \times 0.32) + (\text{PV} \times 0.24) + (\text{Défense} \times 0.24) + (\text{Vitesse} \times 0.20) + (\text{Synergies} \times 3) + (\text{Instable} ?\ 2 : 0) \Big)$$
+$$\text{Power Score} = \max\Big(20,\ \text{Arrondi}\big( (\text{Force} \times 0.32) + (\text{PV} \times 0.24) + (\text{Défense} \times 0.24) + (\text{Vitesse} \times 0.20) + (\text{Synergies} \times 3) + (\text{Instable} ?\ 2 : 0) \big)\Big)$$
+
+- **Plage réelle en génération** : `[20 ; 131]` sans Forge des Héros, `[20 ; 134]` avec Forge Niveau 5 (plafond algébrique de la formule sur bornes maximales : `138`, aucun plafond artificiel à `100`).
 
 ### 8.3. Valeur de Recyclage en Pièces d'Or (🪙)
 Fichier : [`app/Services/RecycleService.php`](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/app/Services/RecycleService.php)

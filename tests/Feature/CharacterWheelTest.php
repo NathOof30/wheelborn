@@ -401,4 +401,49 @@ class CharacterWheelTest extends TestCase
                     && isset($params['rotations']['race'], $params['rotations']['weapon'], $params['rotations']['power']);
             });
     }
+
+    public function test_pity_ten_out_of_ten_triggers_super_spin_and_resets_counter(): void
+    {
+        $user = User::factory()->create([
+            'spin_charges' => 3,
+            'pity_counter' => 10,
+        ]);
+
+        $this->actingAs($user);
+
+        Livewire::test(CharacterWheel::class)
+            ->call('spin')
+            ->assertSet('pityCounter', 0)
+            ->assertSet('spinCharges', 2);
+
+        $character = Character::where('user_id', $user->id)->sole();
+        $this->assertTrue((bool) $character->is_lucky_spin);
+        $this->assertNotSame(Rarity::Common, $character->rarity);
+        $this->assertNotSame(PowerTier::Common, $character->power_tier);
+        $this->assertSame(0, $user->fresh()->pity_counter);
+    }
+
+    public function test_admin_preview_card_scales_with_selected_rarity(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+
+        $this->actingAs($admin);
+
+        $component = Livewire::test(CharacterWheel::class)
+            ->set('adminSelectedRace', 'human')
+            ->set('adminSelectedWeapon', 'sword')
+            ->set('adminSelectedPower', 'fire');
+
+        $component->set('adminSelectedRarity', 'common');
+        $commonPreview = $component->instance()->adminPreviewCard();
+
+        $component->set('adminSelectedRarity', 'legendary');
+        $legendaryPreview = $component->instance()->adminPreviewCard();
+
+        $this->assertGreaterThan($commonPreview['power_score'], $legendaryPreview['power_score']);
+        $this->assertGreaterThanOrEqual(65, $legendaryPreview['hp']);
+        $this->assertGreaterThanOrEqual(65, $legendaryPreview['strength']);
+        $this->assertGreaterThanOrEqual(65, $legendaryPreview['speed']);
+        $this->assertGreaterThanOrEqual(65, $legendaryPreview['defense']);
+    }
 }
