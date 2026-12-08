@@ -1,6 +1,6 @@
 # 🎓 Épic 7 — Outils Soutenance, Admin & Démo Universitaire
 
-> **Statut :** ⏳ Partiel (2/3 tickets validés : God Mode & Seeder Bimodal ✅, ticket T7.1 reporté en todo)  
+> **Statut :** ✅ Terminé (3/3 tickets validés : God Mode & Seeder Bimodal ✅, commande `game:demo-setup` T7.1 ✅)  
 > **Responsable principal :** 🧑‍💻 Nathanaël  
 
 ---
