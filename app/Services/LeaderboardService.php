@@ -34,6 +34,16 @@ class LeaderboardService
         );
     }
 
+    /** Vide le classement en cache (tous les onglets), par exemple après avoir recréé des joueurs. */
+    public function forgetCache(): void
+    {
+        Cache::forget('leaderboard:all');
+
+        foreach (League::cases() as $league) {
+            Cache::forget('leaderboard:' . $league->value);
+        }
+    }
+
     /** Rang, Élo et ligue du joueur connecté (calculé à chaque fois : il doit refléter son dernier duel). */
     public function playerStanding(User $user): ?array
     {

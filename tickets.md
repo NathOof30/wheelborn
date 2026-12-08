@@ -28,19 +28,18 @@
 | **Épic 4 : Atelier & Économie Circulaire** | 🟡 P1 | 🧑‍💻 Mathéo | 5 | ✅ Terminé (100%) | [epic-04-atelier-economie-circulaire.md](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-04-atelier-economie-circulaire.md) |
 | **Épic 5 : Game Feel, Rendu Visuel & Paper Doll** | 🟡 P1 | 👥 Binôme | 5 | ⏳ En cours (2/5) | [epic-05-paperdoll-et-da-cosmique.md](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-05-paperdoll-et-da-cosmique.md) |
 | **Épic 6 : Robustesse, Concurrence & Sécurité** | 🔴 P0 | 🧑‍💻 Nathanaël | 6 | ✅ Terminé (100%) | [epic-06-robustesse-concurrence-securite.md](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-06-robustesse-concurrence-securite.md) |
-| **Épic 7 : Outils Soutenance, Admin & Démo** | 🔴 P0 | 🧑‍💻 Nathanaël | 3 | ⏳ Partiel (2/3) | [epic-07-outils-admin-godmode-seeder.md](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-07-outils-admin-godmode-seeder.md) |
+| **Épic 7 : Outils Soutenance, Admin & Démo** | 🔴 P0 | 🧑‍💻 Nathanaël | 3 | ✅ Terminé (100%) | [epic-07-outils-admin-godmode-seeder.md](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-07-outils-admin-godmode-seeder.md) |
 | **Épic 8 : Tests Automatisés & QA** | 🟡 P1 | 👥 Binôme | 5 | ⏳ Partiel (4/5) | [epic-08-tests-qa-phpunit.md](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-08-tests-qa-phpunit.md) |
 | **Épic 9 : Profil Joueur, Niveaux & Vitrine** | 🔴 P0 | 🧑‍💻 Nathanaël | 5 | ✅ Terminé (100%) | [epic-09-profil-joueur-vitrine-social.md](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-09-profil-joueur-vitrine-social.md) |
 
 ---
 
-## 🎯 Backlog Actif — Tickets Restants à Réaliser (6)
+## 🎯 Backlog Actif — Tickets Restants à Réaliser (5)
 
 Les spécifications complètes de chaque ticket en cours sont consultables dans le sous-dossier [tickets/todo/](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/todo) :
 
 | Réf | Priorité | Titre du Ticket | Attribué à | Fichiers Cibles | Fiche Détaillée |
 | :---: | :---: | :--- | :---: | :--- | :---: |
-| **T7.1** | 🔴 P0 | **Commande Artisan de Démo Clé en Main** (`php artisan game:demo-setup`) | 🧑‍💻 Nathanaël | `GameDemoSetupCommand.php` | [Ouvrir T7.1](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/todo/T7.1-commande-demo-setup-soutenance.md) |
 | **T0.5** | 🟡 P1 | **Élimination du Paradoxe "Commun > Légendaire" & Scaling Rareté** | 👥 Binôme | `CharacterGeneratorService.php`, `GameConfig.php` | [Ouvrir T0.5](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/todo/T0.5-scaling-rarete-et-stat-floors.md) |
 | **T8.2** | 🟡 P1 | **Tests Unitaires du Moteur de Génération & Raretés** | 🧑‍💻 Mathéo | `tests/Unit/CharacterGeneratorServiceTest.php` | [Ouvrir T8.2](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/todo/T8.2-tests-unitaires-generation-raretes.md) |
 | **T5.3** | 🟡 P1 | **Micro-animations Alpine.js (Screen Shake & Confettis)** | 👥 Binôme | `battle-arena.blade.php`, `character-wheel.blade.php` | [Ouvrir T5.3](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/todo/T5.3-micro-animations-et-confettis.md) |
@@ -77,6 +76,6 @@ graph TD
     C --> F["Mathéo : Épic 4 - Atelier & Économie d'Or ✅"]
     B & C --> G["Binôme : Épic 5 - Paper Doll & Polish Visuel ⏳"]
     B & D --> J["Nathanaël : Épic 9 - Profil Joueur, Niveaux & Vitrine ✅"]
-    E & F & J --> H["Nathanaël : Épic 7 - Démo Soutenance & God Mode ⏳"]
+    E & F & J --> H["Nathanaël : Épic 7 - Démo Soutenance & God Mode ✅"]
     H --> I["Binôme : Épic 8 - Tests PHPUnit (189 tests ✅)"]
 ```
