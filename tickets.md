@@ -3,7 +3,7 @@
 > **Projet Universitaire Full-Stack** : Laravel 13 • Livewire 4 • Tailwind CSS • Alpine.js • SQLite  
 > **Équipe de développement :** Nathanaël & Mathéo  
 > **Dernière mise à jour :** Décembre 2026  
-> **Suite de tests automatisés :** 238 tests, 84 579 assertions, 100% au vert ✅  
+> **Suite de tests automatisés :** 257 tests, 84 719 assertions, 100% au vert ✅  
 > 
 > **Légende des priorités :**
 > - 🔴 **P0 (Bloquant / MVP)** : Indispensable au fonctionnement du jeu ou exigé par la soutenance.
@@ -28,19 +28,18 @@
 | **Épic 4 : Atelier & Économie Circulaire** | 🟡 P1 | 🧑‍💻 Mathéo | 5 | ✅ Terminé (100%) | [epic-04-atelier-economie-circulaire.md](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-04-atelier-economie-circulaire.md) |
 | **Épic 5 : Game Feel, Rendu Visuel & Paper Doll** | 🟡 P1 | 👥 Binôme | 5 | ⏳ En cours (2/5) | [epic-05-paperdoll-et-da-cosmique.md](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-05-paperdoll-et-da-cosmique.md) |
 | **Épic 6 : Robustesse, Concurrence & Sécurité** | 🔴 P0 | 🧑‍💻 Nathanaël | 6 | ✅ Terminé (100%) | [epic-06-robustesse-concurrence-securite.md](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-06-robustesse-concurrence-securite.md) |
-| **Épic 7 : Outils Soutenance, Admin & Démo** | 🔴 P0 | 🧑‍💻 Nathanaël | 3 | ⏳ Partiel (2/3) | [epic-07-outils-admin-godmode-seeder.md](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-07-outils-admin-godmode-seeder.md) |
+| **Épic 7 : Outils Soutenance, Admin & Démo** | 🔴 P0 | 🧑‍💻 Nathanaël | 3 | ✅ Terminé (100%) | [epic-07-outils-admin-godmode-seeder.md](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-07-outils-admin-godmode-seeder.md) |
 | **Épic 8 : Tests Automatisés & QA** | 🟡 P1 | 👥 Binôme | 5 | ✅ Terminé (100%) | [epic-08-tests-qa-phpunit.md](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-08-tests-qa-phpunit.md) |
 | **Épic 9 : Profil Joueur, Niveaux & Vitrine** | 🔴 P0 | 🧑‍💻 Nathanaël | 5 | ✅ Terminé (100%) | [epic-09-profil-joueur-vitrine-social.md](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-09-profil-joueur-vitrine-social.md) |
 
 ---
 
-## 🎯 Backlog Actif — Tickets Restants à Réaliser (4)
+## 🎯 Backlog Actif — Tickets Restants à Réaliser (3)
 
 Les spécifications complètes de chaque ticket en cours sont consultables dans le sous-dossier [tickets/todo/](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/todo) :
 
 | Réf | Priorité | Titre du Ticket | Attribué à | Fichiers Cibles | Fiche Détaillée |
 | :---: | :---: | :--- | :---: | :--- | :---: |
-| **T7.1** | 🔴 P0 | **Commande Artisan de Démo Clé en Main** (`php artisan game:demo-setup`) | 🧑‍💻 Nathanaël | `GameDemoSetupCommand.php` | [Ouvrir T7.1](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/todo/T7.1-commande-demo-setup-soutenance.md) |
 | **T5.3** | 🟡 P1 | **Micro-animations Alpine.js (Screen Shake & Confettis)** | 👥 Binôme | `battle-arena.blade.php`, `character-wheel.blade.php` | [Ouvrir T5.3](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/todo/T5.3-micro-animations-et-confettis.md) |
 | **T5.2** | 🟢 P2 | **Ambiance Sonore & Haptique (SFX optionnels)** | 👥 Binôme | `audio-manager.js`, `public/audio/sfx/*` | [Ouvrir T5.2](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/todo/T5.2-sfx-audio-et-ambiance.md) |
 | **T5.4** | 🟢 P2 | **Le Codex / Compendium des Connaissances (`/codex`)** | 👥 Binôme | `Codex.php`, `resources/views/livewire/codex.blade.php` | [Ouvrir T5.4](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/todo/T5.4-codex-compendium-connaissances.md) |
@@ -58,7 +57,7 @@ L'historique complet, les critères d'acceptation validés et les tests associé
 - 🏛️ [Épic 4 : Atelier & Économie Circulaire (T4.1 à T4.5)](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-04-atelier-economie-circulaire.md)
 - 🎨 [Épic 5 : Paper Doll V2 & Direction Artistique Cosmique (T5.1 & T5.5)](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-05-paperdoll-et-da-cosmique.md)
 - 🛡️ [Épic 6 : Robustesse, Concurrence & Sécurité (T6.1 à T6.6)](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-06-robustesse-concurrence-securite.md)
-- 🎓 [Épic 7 : Outils Admin, God Mode & Seeder Démo (T7.2 & T7.3)](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-07-outils-admin-godmode-seeder.md)
+- 🎓 [Épic 7 : Outils Admin, God Mode & Seeder Démo (T7.1 à T7.3)](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-07-outils-admin-godmode-seeder.md)
 - 🧪 [Épic 8 : Tests Automatisés & Assurance Qualité PHPUnit (T8.1 à T8.5)](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-08-tests-qa-phpunit.md)
 - 🛡️ [Épic 9 : Profil Joueur, Niveaux, Vitrine & Social (T9.1 à T9.5)](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-09-profil-joueur-vitrine-social.md)
 
@@ -75,6 +74,6 @@ graph TD
     C --> F["Mathéo : Épic 4 - Atelier & Économie d'Or ✅"]
     B & C --> G["Binôme : Épic 5 - Paper Doll & Polish Visuel ⏳"]
     B & D --> J["Nathanaël : Épic 9 - Profil Joueur, Niveaux & Vitrine ✅"]
-    E & F & J --> H["Nathanaël : Épic 7 - Démo Soutenance & God Mode ⏳"]
-    H --> I["Binôme : Épic 8 - Tests PHPUnit (238 tests ✅)"]
+    E & F & J --> H["Nathanaël : Épic 7 - Démo Soutenance & God Mode ✅"]
+    H --> I["Binôme : Épic 8 - Tests PHPUnit (257 tests ✅)"]
 ```

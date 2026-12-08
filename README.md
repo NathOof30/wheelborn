@@ -81,6 +81,23 @@ Après avoir exécuté `php artisan migrate --seed`, ces comptes sont immédiate
 > Si tu t'inscris avec ton propre email via `/register`, tape simplement dans ton terminal :  
 > `php artisan user:admin ton_email@exemple.com`
 
+### 🎓 Préparer la démo de soutenance
+
+Une seule commande recrée 3 comptes calibrés et peuple l'arène de 40 combattants répartis dans les 5 ligues (relançable à volonté, les autres joueurs ne sont pas touchés) :
+
+```bash
+php artisan game:demo-setup          # sur la base actuelle
+php artisan game:demo-setup --fresh  # repart d'une base vide (migrate:fresh)
+```
+
+| Compte | Mot de passe | Profil |
+|:---|:---|:---|
+| `bronze@wheelborn.test` | `password` | Débutant : Ligue Bronze (950 Élo), 2 combattants Communs, 250 🪙, 3 charges |
+| `argent@wheelborn.test` | `password` | Régulier : Ligue Argent (1250 Élo), 8 combattants (Communs, Rares, Épiques), atelier entamé, 3 favoris |
+| `admin@wheelborn.test` | `password` | Maître (2300 Élo) : atelier au maximum, 999 999 🪙, charges illimitées, God Mode & Forge |
+
+Les combattants de l'arène utilisent les emails `arena-01@wheelborn.test` à `arena-40@wheelborn.test` (mot de passe `password`).
+
 ---
 
 ## 🏗️ Architecture du Projet
