@@ -26,7 +26,7 @@
 | **Épic 2 : Moteur de Combat & Arène 1v1** | 🔴 P0 | 🧑‍💻 Mathéo | 6 | ✅ Terminé (100%) | [epic-02-moteur-combat-arene.md](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-02-moteur-combat-arene.md) |
 | **Épic 3 : Système d'Élo FIDE & Classement** | 🔴 P0 | 🧑‍💻 Mathéo | 6 | ✅ Terminé (100%) | [epic-03-elo-fide-matchmaking.md](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-03-elo-fide-matchmaking.md) |
 | **Épic 4 : Atelier & Économie Circulaire** | 🟡 P1 | 🧑‍💻 Mathéo | 5 | ✅ Terminé (100%) | [epic-04-atelier-economie-circulaire.md](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-04-atelier-economie-circulaire.md) |
-| **Épic 5 : Game Feel, Rendu Visuel & Paper Doll** | 🟡 P1 | 👥 Binôme | 5 | ⏳ En cours (3/5) | [epic-05-paperdoll-et-da-cosmique.md](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-05-paperdoll-et-da-cosmique.md) |
+| **Épic 5 : Game Feel, Rendu Visuel & Paper Doll** | 🟡 P1 | 👥 Binôme | 5 | ⏳ En cours (4/5) | [epic-05-paperdoll-et-da-cosmique.md](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-05-paperdoll-et-da-cosmique.md) |
 | **Épic 6 : Robustesse, Concurrence & Sécurité** | 🔴 P0 | 🧑‍💻 Nathanaël | 6 | ✅ Terminé (100%) | [epic-06-robustesse-concurrence-securite.md](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-06-robustesse-concurrence-securite.md) |
 | **Épic 7 : Outils Soutenance, Admin & Démo** | 🔴 P0 | 🧑‍💻 Nathanaël | 3 | ✅ Terminé (100%) | [epic-07-outils-admin-godmode-seeder.md](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-07-outils-admin-godmode-seeder.md) |
 | **Épic 8 : Tests Automatisés & QA** | 🟡 P1 | 👥 Binôme | 5 | ✅ Terminé (100%) | [epic-08-tests-qa-phpunit.md](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/done/epic-08-tests-qa-phpunit.md) |
@@ -43,7 +43,6 @@ Les spécifications complètes de chaque ticket en cours sont consultables dans 
 | **T0.5** | 🟡 P1 | **Élimination du Paradoxe "Commun > Légendaire" & Scaling Rareté** | 👥 Binôme | `CharacterGeneratorService.php`, `GameConfig.php` | [Ouvrir T0.5](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/todo/T0.5-scaling-rarete-et-stat-floors.md) |
 | **T8.2** | 🟡 P1 | **Tests Unitaires du Moteur de Génération & Raretés** | 🧑‍💻 Mathéo | `tests/Unit/CharacterGeneratorServiceTest.php` | [Ouvrir T8.2](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/todo/T8.2-tests-unitaires-generation-raretes.md) |
 | **T5.2** | 🟢 P2 | **Ambiance Sonore & Haptique (SFX optionnels)** | 👥 Binôme | `audio-manager.js`, `public/audio/sfx/*` | [Ouvrir T5.2](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/todo/T5.2-sfx-audio-et-ambiance.md) |
-| **T5.4** | 🟢 P2 | **Le Codex / Compendium des Connaissances (`/codex`)** | 👥 Binôme | `Codex.php`, `resources/views/livewire/codex.blade.php` | [Ouvrir T5.4](file:///c:/Users/natha/Documents/PROJET/WHEELBORN_PROJECT/WHEELBORN/tickets/todo/T5.4-codex-compendium-connaissances.md) |
 
 ---
 
