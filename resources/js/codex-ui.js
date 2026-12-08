@@ -1,3 +1,5 @@
+import { burstGoldenConfetti } from './game-feel';
+
 const flippedKeys = new Set();
 
 const tooltipState = {
@@ -759,6 +761,13 @@ export function codexVolvelle(config = {}) {
             this.schedule(() => {
                 this.assembly.showRarity = true;
                 this.assembly.phase = 'rarity_climax';
+
+                // T5.3 : pluie de lumière dorée pour une Légendaire ou un Super Spin 10/10
+                if (rarityKey === 'legendary') {
+                    burstGoldenConfetti(72);
+                } else if (reveal.is_lucky_spin) {
+                    burstGoldenConfetti(44);
+                }
 
                 if (rarityKey === 'legendary') {
                     this.assembly.rarityShake = true;

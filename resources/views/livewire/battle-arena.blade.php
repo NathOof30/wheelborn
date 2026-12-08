@@ -117,7 +117,7 @@
         @endphp
 
         <div class="duel-workbench">
-            <div class="duel-workbench-grid">
+            <div class="duel-workbench-grid" :class="shakeClass">
                 @foreach ($this->cards as $side => $card)
                     @if ($side === 'opponent')
                         <div class="flex flex-col items-center justify-center py-1 select-none">
@@ -140,6 +140,7 @@
                         :class="{
                             'is-winner': done && @js($isSideWinner),
                             'is-loser': done && @js($isSideLoser),
+                            'is-hit-heavy': flashing[@js($side)],
                         }"
                     >
                         {{-- En-tête externe du slot : Camp & Actions rapides --}}
