@@ -127,7 +127,7 @@ body.codex-body ::-webkit-scrollbar-thumb:hover {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 14px;
+    gap: 10px;
 }
 
 .codex-brand {
@@ -162,20 +162,20 @@ body.codex-body ::-webkit-scrollbar-thumb:hover {
 .codex-nav {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 2px;
 }
 
 .codex-nav-link {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    padding: 8px 12px;
+    gap: 6px;
+    padding: 7px 10px;
     border-radius: 6px;
     text-decoration: none;
     font-family: var(--font-display);
-    font-size: 0.84rem;
+    font-size: 0.82rem;
     font-weight: 700;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.04em;
     color: #E7D6B5;
     border: 1px solid transparent;
     transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
@@ -244,46 +244,6 @@ body.codex-body ::-webkit-scrollbar-thumb:hover {
     justify-content: center;
 }
 
-@media (max-width: 1023px) {
-    .codex-navbar-inner {
-        padding: 0 12px;
-        gap: 6px;
-    }
-
-    .codex-brand-name {
-        font-size: 1.3rem;
-    }
-
-    .codex-nav {
-        gap: 2px;
-    }
-
-    .codex-nav-link {
-        padding: 6px 7px;
-        gap: 4px;
-        font-size: 0.74rem;
-        letter-spacing: 0.03em;
-    }
-
-    .nav-icon {
-        width: 15px;
-        height: 15px;
-    }
-
-    .codex-account-trigger {
-        padding: 5px 8px;
-        font-size: 0.75rem;
-    }
-
-    .codex-hud-slot {
-        order: 10;
-        flex: 1 0 100%;
-        padding: 7px 0 3px;
-        margin-top: 2px;
-        border-top: 1px solid rgba(216, 184, 96, 0.24);
-    }
-}
-
 .codex-account-trigger {
     display: inline-flex;
     align-items: center;
@@ -303,6 +263,46 @@ body.codex-body ::-webkit-scrollbar-thumb:hover {
 .codex-account-trigger:hover {
     background: rgba(216, 184, 96, 0.16);
     border-color: var(--gold-light);
+}
+
+@media (max-width: 1279px) {
+    .codex-navbar-inner {
+        padding: 0 14px;
+        gap: 8px;
+    }
+
+    .codex-brand-name {
+        font-size: 1.35rem;
+    }
+
+    .codex-nav {
+        gap: 2px;
+    }
+
+    .codex-nav-link {
+        padding: 6px 8px;
+        gap: 5px;
+        font-size: 0.78rem;
+        letter-spacing: 0.04em;
+    }
+
+    .nav-icon {
+        width: 15px;
+        height: 15px;
+    }
+
+    .codex-account-trigger {
+        padding: 5px 9px;
+        font-size: 0.76rem;
+    }
+
+    .codex-hud-slot {
+        order: 10;
+        flex: 1 0 100%;
+        padding: 7px 0 3px;
+        margin-top: 2px;
+        border-top: 1px solid rgba(216, 184, 96, 0.24);
+    }
 }
 
 /* ==========================================================================
@@ -2610,6 +2610,215 @@ body.codex-body ::-webkit-scrollbar-thumb:hover {
 .workshop-seg.is-filled {
     background: linear-gradient(90deg, var(--gold-dark), var(--gold-light));
     border-color: var(--gold-dark);
+}
+
+/* ==========================================================================
+   PAGE CODEX / COMPENDIUM DES CONNAISSANCES (T5.4)
+   ========================================================================== */
+
+.codex-entry-card {
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.codex-entry-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--gold);
+    box-shadow:
+        inset 0 0 0 4px var(--vellum-light),
+        inset 0 0 0 5px rgba(184, 146, 58, 0.45),
+        0 10px 24px rgba(42, 26, 8, 0.16);
+}
+
+.codex-stat-mod {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 4px 8px;
+    border-radius: 5px;
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    font-weight: 700;
+    border: 1px solid var(--vellum-border);
+    background: rgba(251, 246, 234, 0.85);
+}
+
+.codex-stat-mod--pos {
+    color: #1D5236;
+    background: rgba(36, 87, 58, 0.12);
+    border-color: rgba(36, 87, 58, 0.36);
+}
+
+.codex-stat-mod--neg {
+    color: var(--wax);
+    background: rgba(138, 26, 20, 0.1);
+    border-color: rgba(138, 26, 20, 0.36);
+}
+
+.codex-stat-mod--neutral {
+    color: var(--ink-muted);
+    background: rgba(220, 206, 169, 0.45);
+    border-color: rgba(126, 95, 26, 0.25);
+}
+
+.codex-power-sigil {
+    width: 112px;
+    height: 112px;
+}
+
+.codex-matrix-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border: 1.5px solid var(--vellum-border);
+    border-radius: 8px;
+    background: var(--vellum-bright);
+    box-shadow: inset 0 2px 8px rgba(42, 26, 8, 0.08);
+}
+
+.codex-matrix-table {
+    width: 100%;
+    min-width: 680px;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.codex-matrix-sticky {
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    background: var(--vellum-light);
+    border-right: 1.5px solid var(--vellum-border);
+    box-shadow: 2px 0 6px rgba(42, 26, 8, 0.08);
+}
+
+.codex-matrix-corner {
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1.5px solid var(--vellum-border);
+    background: var(--vellum-shade);
+}
+
+.codex-matrix-colhead {
+    padding: 10px 6px;
+    text-align: center;
+    vertical-align: bottom;
+    border-bottom: 1.5px solid var(--vellum-border);
+    border-left: 1px solid rgba(196, 177, 134, 0.45);
+    background: rgba(220, 206, 169, 0.48);
+    min-width: 72px;
+}
+
+.codex-matrix-rowhead {
+    padding: 8px 12px;
+    text-align: left;
+    border-bottom: 1px solid rgba(196, 177, 134, 0.55);
+}
+
+.codex-matrix-td {
+    padding: 5px;
+    text-align: center;
+    vertical-align: middle;
+    border-bottom: 1px solid rgba(196, 177, 134, 0.45);
+    border-left: 1px solid rgba(196, 177, 134, 0.4);
+}
+
+.codex-matrix-empty {
+    display: inline-block;
+    color: rgba(92, 67, 40, 0.32);
+    font-weight: 700;
+    user-select: none;
+}
+
+.codex-matrix-cell {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 36px;
+    border-radius: 6px;
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.14s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+
+.codex-matrix-cell:hover {
+    transform: translateY(-1px) scale(1.04);
+}
+
+.codex-matrix-cell:focus-visible {
+    outline: 2.5px solid var(--gold-dark);
+    outline-offset: 2px;
+}
+
+.codex-matrix-cell--unstable:focus-visible {
+    outline-color: var(--wax);
+}
+
+.codex-matrix-cell--harmonic {
+    color: #4D3506;
+    background: linear-gradient(180deg, rgba(223, 192, 110, 0.45), rgba(184, 146, 58, 0.25));
+    border: 1.5px solid var(--gold-dark);
+}
+
+.codex-matrix-cell--unstable {
+    color: var(--wax-dark);
+    background: linear-gradient(180deg, rgba(179, 38, 30, 0.2), rgba(138, 26, 20, 0.12));
+    border: 1.5px solid var(--wax);
+}
+
+.codex-matrix-cell--mystery {
+    border-style: dashed;
+    opacity: 0.82;
+    filter: saturate(0.75);
+}
+
+.codex-matrix-cell--selected {
+    opacity: 1;
+    filter: none;
+    box-shadow: 0 0 0 3px rgba(184, 146, 58, 0.55), 0 4px 10px rgba(42, 26, 8, 0.2);
+}
+
+.codex-matrix-cell--unstable.codex-matrix-cell--selected {
+    box-shadow: 0 0 0 3px rgba(138, 26, 20, 0.45), 0 4px 10px rgba(88, 14, 10, 0.22);
+}
+
+.codex-legend-swatch {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 22px;
+    border-radius: 5px;
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+.codex-synergy-card--unstable {
+    border-color: rgba(138, 26, 20, 0.55);
+    background-image:
+        var(--noise-paper),
+        linear-gradient(180deg, rgba(251, 244, 236, 0.98), rgba(242, 224, 214, 0.86));
+}
+
+.codex-synergy-card--mystery {
+    border-style: dashed;
+    background-image:
+        var(--noise-paper),
+        linear-gradient(180deg, rgba(245, 237, 216, 0.9), rgba(226, 213, 183, 0.82));
+}
+
+.codex-synergy-card--selected {
+    border-style: solid;
+    border-color: var(--gold-dark);
+    box-shadow: 0 0 0 3px rgba(184, 146, 58, 0.35), 0 10px 22px rgba(42, 26, 8, 0.14);
+}
+
+.codex-synergy-card--unstable.codex-synergy-card--selected {
+    border-color: var(--wax);
+    box-shadow: 0 0 0 3px rgba(138, 26, 20, 0.28), 0 10px 22px rgba(88, 14, 10, 0.16);
 }
 
 /* ==========================================================================

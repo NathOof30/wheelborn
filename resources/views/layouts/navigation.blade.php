@@ -1,5 +1,5 @@
 <header x-data="{ open: false }" class="codex-navbar" role="banner">
-    <div class="codex-navbar-inner flex-wrap lg:flex-nowrap py-2 lg:py-0">
+    <div class="codex-navbar-inner flex-wrap xl:flex-nowrap py-2 xl:py-0">
         {{-- Marque --}}
         <a href="{{ route('dashboard') }}" class="codex-brand" aria-label="Wheelborn — Tirage">
             <svg class="codex-brand-crest" viewBox="0 0 36 36" aria-hidden="true">
@@ -10,8 +10,8 @@
             <span class="codex-brand-name">Wheelborn</span>
         </a>
 
-        {{-- Navigation Desktop (5 chapitres officiels) --}}
-        <nav class="codex-nav hidden md:flex" aria-label="Navigation principale">
+        {{-- Navigation Desktop (6 chapitres officiels) --}}
+        <nav class="codex-nav hidden lg:flex" aria-label="Navigation principale">
             <a href="{{ route('dashboard') }}"
                class="codex-nav-link {{ request()->routeIs('dashboard') ? 'is-active' : '' }}"
                @if (request()->routeIs('dashboard')) aria-current="page" @endif>
@@ -61,16 +61,26 @@
                 </svg>
                 <span>Atelier</span>
             </a>
+
+            <a href="{{ route('codex') }}"
+               class="codex-nav-link {{ request()->routeIs('codex') ? 'is-active' : '' }}"
+               @if (request()->routeIs('codex')) aria-current="page" @endif>
+                <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M6 4 H17 A2 2 0 0 1 19 6 V18 A2 2 0 0 1 17 20 H6 A2 2 0 0 1 4 18 V6 A2 2 0 0 1 6 4 Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+                    <path d="M8 4 V20 M11 9 H16 M11 13 H16 M11 17 H14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                </svg>
+                <span>Codex</span>
+            </a>
         </nav>
 
-        {{-- HUD Unique (inline sur desktop >= 1024px, centré en seconde ligne sur tablette & mobile) --}}
-        <div class="codex-hud-slot lg:ml-auto">
+        {{-- HUD Unique (inline sur desktop >= 1280px, centré en seconde ligne sur 1024-1279px, tablette & mobile) --}}
+        <div class="codex-hud-slot xl:ml-auto">
             <livewire:player-hud />
         </div>
 
         {{-- Compte Desktop & Hamburger Mobile --}}
-        <div class="flex items-center gap-2.5 ml-auto lg:ml-0">
-            <div class="hidden md:block">
+        <div class="flex items-center gap-2.5 ml-auto xl:ml-0">
+            <div class="hidden lg:block">
                 <x-dropdown align="right" width="48" contentClasses="py-1 bg-parchment-bright border border-brass-dark/50 shadow-xl">
                     <x-slot name="trigger">
                         <button type="button" class="codex-account-trigger">
@@ -101,11 +111,11 @@
                 </x-dropdown>
             </div>
 
-            {{-- Bouton tiroir mobile --}}
+            {{-- Bouton tiroir mobile & tablette --}}
             <button
                 type="button"
                 @click="open = ! open"
-                class="md:hidden inline-flex items-center justify-center p-2 rounded-md text-[#E7D6B5] hover:text-white hover:bg-white/10 border border-brass/30 transition"
+                class="lg:hidden inline-flex items-center justify-center p-2 rounded-md text-[#E7D6B5] hover:text-white hover:bg-white/10 border border-brass/30 transition"
                 aria-label="Ouvrir le menu"
                 :aria-expanded="open.toString()"
             >
@@ -117,9 +127,9 @@
         </div>
     </div>
 
-    {{-- Tiroir Mobile --}}
-    <div x-show="open" x-cloak class="md:hidden border-t border-brass-dark/60 bg-leather-dark/95 px-4 py-3 space-y-2">
-        <div class="grid grid-cols-5 gap-1.5">
+    {{-- Tiroir Mobile & Tablette (< 1024px) --}}
+    <div x-show="open" x-cloak class="lg:hidden border-t border-brass-dark/60 bg-leather-dark/95 px-4 py-3 space-y-2">
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
             <a href="{{ route('dashboard') }}" class="codex-nav-link flex-col gap-1 px-1 py-2 text-center text-xs {{ request()->routeIs('dashboard') ? 'is-active' : '' }}">
                 <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
                 <span>Tirage</span>
@@ -139,6 +149,10 @@
             <a href="{{ route('workshop') }}" class="codex-nav-link flex-col gap-1 px-1 py-2 text-center text-xs {{ request()->routeIs('workshop') ? 'is-active' : '' }}">
                 <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10 H17 L20 13 H15 L17 19 H7 L9 13 H4 Z" fill="none" stroke="currentColor" stroke-width="1.9"/></svg>
                 <span>Atelier</span>
+            </a>
+            <a href="{{ route('codex') }}" class="codex-nav-link flex-col gap-1 px-1 py-2 text-center text-xs {{ request()->routeIs('codex') ? 'is-active' : '' }}">
+                <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 H17 A2 2 0 0 1 19 6 V18 A2 2 0 0 1 17 20 H6 A2 2 0 0 1 4 18 V6 A2 2 0 0 1 6 4 Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M8 4 V20 M11 9 H16 M11 13 H16 M11 17 H14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                <span>Codex</span>
             </a>
         </div>
 

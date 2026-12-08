@@ -8,6 +8,7 @@ use App\Enums\Rarity;
 use App\Models\Achievement;
 use App\Models\Character;
 use App\Models\User;
+use App\Services\CodexDiscoveryService;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
@@ -41,16 +42,7 @@ class PublicPlayerProfile extends Component
 
         $collectionCount = $activeCharacters->count();
         $legendariesCount = $activeCharacters->where('rarity', Rarity::Legendary)->count();
-
-        $discoveredSynergies = [];
-        foreach ($activeCharacters as $char) {
-            foreach ($char->synergies_data ?? [] as $syn) {
-                if (! empty($syn['name'])) {
-                    $discoveredSynergies[$syn['name']] = true;
-                }
-            }
-        }
-        $synergiesCount = count($discoveredSynergies);
+        $synergiesCount = app(CodexDiscoveryService::class)->summaryForUser($this->user->id)['discovered_count'];
 
         $recycledCount = Character::where('user_id', $this->user->id)->whereNotNull('recycled_at')->count();
         $upgrades = $this->user->workshopUpgrades;

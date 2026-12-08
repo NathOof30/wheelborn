@@ -1,6 +1,6 @@
 # 🎨 Épic 5 — Paper Doll, Game Feel & Direction Artistique
 
-> **Statut :** ⏳ En cours (2/5 tickets terminés : Paper Doll V2 Auras & DA Cosmique validés ✅, 3 tickets audio/animations/codex reportés en todo)  
+> **Statut :** ⏳ En cours (4/5 tickets terminés : T5.1, T5.3, T5.4 & T5.5 validés ✅ — 1 ticket audio T5.2 restant en todo)  
 > **Responsables :** 👥 Binôme (Nathanaël & Mathéo)  
 
 ---
@@ -41,4 +41,18 @@
     - Cartes de collection calibrées à 440px de haut (ratio TCG 1:1.52) éliminant l'effet étiré.
     - Catalogue de sélection de l'Arène refondu en cartes physiques 305px avec bordures arrondies et halo de rareté.
     - Cartes déployées en duel 1v1 à 270px × 415px (ratio 1:1.54).
+
+---
+
+### [x] T5.4 — Le Codex / Compendium des Connaissances (`/codex`)
+- **Priorité :** 🟢 P2 (Clarté Académique & Confort Joueur)
+- **Attribué à :** 👥 Binôme
+- **Cible :** `app/Livewire/Codex.php`, `app/Services/CodexDiscoveryService.php`, `resources/views/codex.blade.php`, `resources/views/livewire/codex.blade.php`, `routes/web.php`, `resources/views/layouts/navigation.blade.php`, `resources/css/codex.css`, `tests/Feature/CodexTest.php`
+- **Réalisations validées :**
+  - [x] Route dédiée `/codex` (`auth`, `verified`) et 6e chapitre **Codex** dans la barre de navigation responsive (`1440px` à `375px`, 0 overflow).
+  - [x] 4 onglets fluides synchronisés par URL (`races`, `weapons`, `powers`, `synergies`) sanitisés côté serveur (`mount()` + hooks `updated*()`).
+  - [x] Fiches complètes des 8 Races (avec archétype & lore RP), 8 Armes (probabilités sur total réel `102`), 8 Pouvoirs (Normal vs Super Spin 10/10, pigments WCAG AA) et panneau « Règles d'Invocation & Équilibrage » alimenté dynamiquement depuis `GameConfig` & `Rarity`.
+  - [x] Matrice interactive multi-axes (`Race × Pouvoir`, `Arme × Pouvoir`, `Race × Arme`) + catalogue filtrable des 16 synergies (12 harmonieuses + 4 instables) avec découverte dynamique par joueur (`CodexDiscoveryService` en 1 requête `DISTINCT`, anti-spoiler `pending_reveal = false`, persistance après recyclage, aligné sur `PublicPlayerProfile`).
+  - [x] Mode « Aperçu Jury » protégé `#[Locked]` / `isAdmin()` pour la soutenance et harmonisation des 5 libellés divergents sur `BattleEngineService`.
+  - [x] Validé par `tests/Feature/CodexTest.php` et suite complète `php artisan test` (268 tests, 85 853 assertions, 100 % vert).
 

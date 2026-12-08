@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Data;
 
 class WeaponData
@@ -98,7 +100,7 @@ class WeaponData
                 'description' => 'Tome ancien renfermant des formules élémentaires dévastatrices.',
                 'mods' => ['hp' => 0, 'strength' => 16, 'speed' => 2, 'defense' => 2],
                 'passive' => 'Magie primordiale',
-                'passive_desc' => '+35% sur l\'effet des pouvoirs élémentaires (Feu, Glace, Poison, Foudre).',
+                'passive_desc' => '+35% sur l\'effet des pouvoirs élémentaires (Feu, Glace, Poison).',
                 'elemental_boost' => 0.35,
                 'weight' => 11,
             ],
