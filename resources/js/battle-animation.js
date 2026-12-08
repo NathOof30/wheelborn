@@ -1,3 +1,4 @@
+import { audio } from './audio-manager';
 import { prefersReducedMotion } from './game-feel';
 
 const STEP_DELAY_MS = 450;
@@ -67,10 +68,27 @@ export default () => ({
         this.timer = setInterval(() => (this.step < this.log.length ? this.advance() : this.finish()), delay);
     },
 
-    /** Affiche l'entrée suivante du journal et déclenche son retour visuel. */
+    /** Affiche l'entrée suivante du journal et déclenche son retour visuel et sonore. */
     advance() {
         this.step++;
-        this.react(this.log[this.step - 1]);
+        const entry = this.log[this.step - 1];
+        this.sound(entry);
+        this.react(entry);
+    },
+
+    /** T5.2 : bruitage du coup (joué même si les animations sont réduites, le son a son propre bouton). */
+    sound(entry) {
+        if (!entry) return;
+
+        if (entry.type === 'end' && entry.target && entry.hp?.[entry.target] <= 0) {
+            audio.play('ko');
+        } else if (entry.type === 'crit') {
+            audio.play('sword-crit');
+        } else if (entry.type === 'hit') {
+            audio.play('sword-hit');
+        } else if (entry.type === 'dodge') {
+            audio.play('dodge');
+        }
     },
 
     /**
