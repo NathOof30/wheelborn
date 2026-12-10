@@ -28,6 +28,10 @@ Route::get('/workshop', function () {
     return view('workshop');
 })->middleware(['auth', 'verified'])->name('workshop');
 
+Route::get('/codex', function () {
+    return view('codex');
+})->middleware(['auth', 'verified'])->name('codex');
+
 Route::get('/players/{user:name}', function (User $user) {
     return view('player-profile', ['user' => $user]);
 })->middleware(['auth', 'verified'])->name('player.profile');
