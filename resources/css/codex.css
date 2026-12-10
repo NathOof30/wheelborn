@@ -305,6 +305,36 @@ body.codex-body ::-webkit-scrollbar-thumb:hover {
     border-color: var(--gold-light);
 }
 
+/* T5.2 : bouton des effets sonores, éteint (sépia) par défaut, doré une fois activé */
+.codex-sfx-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+    color: #A8916B;
+    background: rgba(20, 10, 4, 0.56);
+    border: 1px solid rgba(216, 184, 96, 0.34);
+    cursor: pointer;
+    transition: color 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+}
+
+.codex-sfx-toggle:hover {
+    color: #F2E4C6;
+    background: rgba(216, 184, 96, 0.16);
+    border-color: var(--gold-light);
+}
+
+.codex-sfx-toggle.is-on {
+    color: var(--gold-light);
+}
+
+.codex-sfx-toggle:focus-visible {
+    outline: 2px solid var(--gold-light);
+    outline-offset: 2px;
+}
+
 /* ==========================================================================
    CADRE GRIMOIRE (RELIURE + VÉLIN + TRANCHE DORÉE)
    ========================================================================== */

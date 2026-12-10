@@ -141,6 +141,7 @@ class UserProfile extends Component
             $user->refresh();
 
             $this->notify("♻️ {$character->name} a été recyclé avec succès pour +{$coins} 🪙 !", 'success');
+            $this->dispatch('sfx', sound: 'coin-drop');
             $this->dispatch('stats-updated',
                 coins: $user->coins,
                 spinCharges: $user->spin_charges,

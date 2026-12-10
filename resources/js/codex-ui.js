@@ -1,4 +1,6 @@
+import { audio } from './audio-manager';
 import { burstGoldenConfetti } from './game-feel';
+import { trackRingTicks } from './wheel-ticks';
 
 const flippedKeys = new Set();
 
@@ -309,6 +311,7 @@ export function codexVolvelle(config = {}) {
         animating: false,
         finishSent: false,
         timers: [],
+        tickStops: [],
         boundHandlers: null,
         prefersReducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
 
@@ -407,6 +410,14 @@ export function codexVolvelle(config = {}) {
         clearTimers() {
             this.timers.forEach((id) => window.clearTimeout(id));
             this.timers = [];
+            this.tickStops.forEach((stop) => stop());
+            this.tickStops = [];
+        },
+
+        /** T5.2 : un clac à chaque secteur qui passe sous le repère pendant que l'anneau tourne. */
+        listenTicks(el, segments, durationMs) {
+            if (this.prefersReducedMotion) return;
+            this.tickStops.push(trackRingTicks(el, segments, durationMs, () => audio.play('wheel-tick')));
         },
 
         schedule(fn, delay) {
@@ -690,6 +701,7 @@ export function codexVolvelle(config = {}) {
             this.activeRing = 'race';
             this.rotations.race = targetRace;
             this.applySpin(this.$refs.ringRaces, targetRace, durRace, 'cubic-bezier(0.16, 0.84, 0.22, 1)');
+            this.listenTicks(this.$refs.ringRaces, this.wheels.race?.segments, durRace);
 
             const tRaceDone = durRace + settlePad;
             const tWeaponStart = tRaceDone + pause1;
@@ -704,6 +716,7 @@ export function codexVolvelle(config = {}) {
                 this.stepState.race = reveal.race || null;
                 this.assembly.showRace = true;
                 this.assembly.phase = 'race_locked';
+                audio.play('ring-lock');
                 this.pulseImpact();
                 this.spawnShockwave('#C49A3A', 'normal');
                 this.spawnSparks('#DFC06E', 10, 74);
@@ -714,6 +727,7 @@ export function codexVolvelle(config = {}) {
                 this.assembly.phase = 'spinning_weapon';
                 this.rotations.weapon = targetWeapon;
                 this.applySpin(this.$refs.ringWeapons, targetWeapon, durWeapon, 'cubic-bezier(0.16, 0.84, 0.22, 1)');
+                this.listenTicks(this.$refs.ringWeapons, this.wheels.weapon?.segments, durWeapon);
             }, tWeaponStart);
 
             this.schedule(() => {
@@ -721,6 +735,7 @@ export function codexVolvelle(config = {}) {
                 this.stepState.weapon = reveal.weapon || null;
                 this.assembly.showWeapon = true;
                 this.assembly.phase = 'weapon_locked';
+                audio.play('ring-lock', { rate: 0.93 });
                 this.pulseImpact();
                 this.spawnForgeSlash('#E8C973');
                 this.spawnSparks('#DFC06E', 12, 82);
@@ -734,6 +749,7 @@ export function codexVolvelle(config = {}) {
                     ? 'cubic-bezier(0.08, 0.90, 0.14, 1)'
                     : 'cubic-bezier(0.14, 0.84, 0.20, 1)';
                 this.applySpin(this.$refs.ringPowers, targetPower, durPower, powerEase);
+                this.listenTicks(this.$refs.ringPowers, this.wheels.power?.segments, durPower);
             }, tPowerStart);
 
             this.schedule(() => {
@@ -741,6 +757,7 @@ export function codexVolvelle(config = {}) {
                 this.stepState.power = reveal.power || null;
                 this.assembly.showPower = true;
                 this.assembly.phase = 'power_locked';
+                audio.play('ring-lock', { rate: 0.85 });
                 if (reveal.layers?.is_invisibility) {
                     this.assembly.weaponDissolved = true;
                 }
@@ -761,6 +778,7 @@ export function codexVolvelle(config = {}) {
             this.schedule(() => {
                 this.assembly.showRarity = true;
                 this.assembly.phase = 'rarity_climax';
+                audio.play(`reveal-${rarityKey}`);
 
                 // T5.3 : pluie de lumière dorée pour une Légendaire ou un Super Spin 10/10
                 if (rarityKey === 'legendary') {

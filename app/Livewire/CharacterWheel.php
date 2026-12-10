@@ -579,6 +579,7 @@ class CharacterWheel extends Component
         try {
             $coins = app(RecycleService::class)->recycle($user, $charId);
             $this->notify("+{$coins} 🪙 récupérées par recyclage !", 'success');
+            $this->dispatch('sfx', sound: 'coin-drop');
         } catch (Throwable $e) {
             $this->notify("Impossible de recycler ce combattant : {$e->getMessage()}", 'error');
         }

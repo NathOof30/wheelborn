@@ -155,7 +155,8 @@ class CollectionGridTest extends TestCase
 
         Livewire::test(CollectionGrid::class)
             ->call('recycleCharacter', $character->id)
-            ->assertSee('+90 🪙 ajoutées à votre solde');
+            ->assertSee('+90 🪙 ajoutées à votre solde')
+            ->assertDispatched('sfx', sound: 'coin-drop');
 
         $user->refresh();
         $this->assertEquals(290, $user->coins);
@@ -496,7 +497,8 @@ class CollectionGridTest extends TestCase
         Livewire::test(CollectionGrid::class)
             ->call('recycleCharacter', $character->id)
             ->assertSee('Ce combattant est verrouillé')
-            ->assertSee('Protégé');
+            ->assertSee('Protégé')
+            ->assertNotDispatched('sfx');
 
         $user->refresh();
         $this->assertEquals(100, $user->coins);

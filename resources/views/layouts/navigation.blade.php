@@ -76,7 +76,31 @@
         </div>
 
         {{-- Compte Desktop & Hamburger Mobile --}}
-        <div class="flex items-center gap-2.5 ml-auto xl:ml-0">
+        <div class="flex items-center gap-2.5 ml-auto lg:ml-0">
+            {{-- T5.2 : effets sonores, muets par défaut --}}
+            <button
+                type="button"
+                x-data="sfxToggle"
+                @click="toggle()"
+                class="codex-sfx-toggle"
+                :class="{ 'is-on': enabled }"
+                :aria-pressed="enabled.toString()"
+                :aria-label="label"
+                :title="label"
+                aria-label="Activer les effets sonores"
+            >
+                <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 9.5 H7.5 L12 5.5 V18.5 L7.5 14.5 H4 Z"/>
+                    <g x-show="enabled">
+                        <path d="M15.5 9 C16.8 10.4 16.8 13.6 15.5 15"/>
+                        <path d="M18 6.5 C20.6 9.2 20.6 14.8 18 17.5"/>
+                    </g>
+                    <g x-show="! enabled">
+                        <path d="M16 9.5 L20.5 14.5 M20.5 9.5 L16 14.5"/>
+                    </g>
+                </svg>
+            </button>
+
             <div class="hidden md:block">
                 <x-dropdown align="right" width="48" contentClasses="py-1 bg-parchment-bright border border-brass-dark/50 shadow-xl">
                     <x-slot name="trigger">

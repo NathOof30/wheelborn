@@ -262,6 +262,7 @@ class CollectionGrid extends Component
             $user->refresh();
 
             $this->notify("+{$coins} 🪙 ajoutées à votre solde suite au recyclage !", 'success');
+            $this->dispatch('sfx', sound: 'coin-drop');
             $this->dispatch('stats-updated',
                 coins: $user->coins,
                 spinCharges: $user->spin_charges,
@@ -332,6 +333,7 @@ class CollectionGrid extends Component
                 $this->notify('Aucun combattant éligible à recycler avec ces critères (les cartes verrouillées sont protégées).', 'info');
             } else {
                 $this->notify("♻️ Recyclage de masse réussi : {$result['count']} combattants recyclés pour +{$result['coins']} 🪙 !", 'success');
+                $this->dispatch('sfx', sound: 'coin-drop');
                 $this->dispatch('stats-updated',
                     coins: $user->coins,
                     spinCharges: $user->spin_charges,
