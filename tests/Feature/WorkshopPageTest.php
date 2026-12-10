@@ -45,7 +45,7 @@ class WorkshopPageTest extends TestCase
             ->assertSee('Coffre de Guerre')
             ->assertSee('Niv. 2/5')                    // Forge
             ->assertSee('Niv. 0/3')                    // Coffre
-            ->assertSee('Améliorer · 650 🪙', false)   // Forge niveau 3
+            ->assertSee('Améliorer · 650 <svg class="glyph"', false)   // Forge niveau 3
             ->assertSee('+6 PV et +4 Force à chaque tirage')
             ->assertSee('+9 PV et +6 Force à chaque tirage');
     }
@@ -61,7 +61,7 @@ class WorkshopPageTest extends TestCase
             ->assertSet('notificationType', 'success')
             ->assertSee('Niveau 1 débloqué')
             ->assertSee('Niv. 1/5')
-            ->assertSee('Améliorer · 450 🪙', false)
+            ->assertSee('Améliorer · 450 <svg class="glyph"', false)
             ->assertDispatched('stats-updated', coins: 800);
 
         $this->assertDatabaseHas('workshop_upgrades', ['user_id' => $user->id, 'rare_magnet_level' => 1]);
@@ -72,8 +72,8 @@ class WorkshopPageTest extends TestCase
         $user = User::factory()->create(['coins' => 100]);
 
         Livewire::actingAs($user)->test(Workshop::class)
-            ->assertSee('Fonds insuffisants : il manque 50 🪙', false)   // Forge : 150
-            ->assertSee('Fonds insuffisants : il manque 200 🪙', false)  // Coffre : 300
+            ->assertSee('Fonds insuffisants : il manque 50 <svg class="glyph"', false)   // Forge : 150
+            ->assertSee('Fonds insuffisants : il manque 200 <svg class="glyph"', false)  // Coffre : 300
             ->call('purchase', 'arena_bonus')                           // Même si le bouton est contourné
             ->assertSet('coins', 100)
             ->assertSet('justUnlocked', null)

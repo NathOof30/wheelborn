@@ -13,7 +13,7 @@
                         class="w-20 h-20 sm:w-24 sm:h-24 rounded-xl bg-parchment-bright border-2 p-2 flex flex-col items-center justify-center shadow-md"
                         style="border-color: {{ $leagueInk }};"
                     >
-                        <span class="text-3xl sm:text-4xl leading-none">{{ $league->icon() }}</span>
+                        <x-glyph :name="$league->icon()" class="text-3xl sm:text-4xl" />
                         <span class="font-display text-[10px] uppercase font-bold tracking-widest mt-1" style="color: {{ $leagueInk }};">
                             {{ $league->label() }}
                         </span>
@@ -207,7 +207,7 @@
                     </div>
                     <div class="flex justify-between py-1.5">
                         <span class="font-semibold text-ink">Ligue atteinte</span>
-                        <span class="font-display font-bold" style="color: {{ $leagueInk }};">{{ $league->icon() }} {{ $league->label() }}</span>
+                        <span class="font-display font-bold" style="color: {{ $leagueInk }};"><x-glyph :name="$league->icon()" /> {{ $league->label() }}</span>
                     </div>
                 </div>
             </div>
@@ -246,7 +246,7 @@
                 <div class="p-4 rounded-lg border-2 flex flex-col justify-between {{ $ach['unlocked'] ? 'bg-parchment-bright border-brass shadow-md' : 'bg-parchment-light/65 border-parchment-border opacity-75' }}">
                     <div class="flex items-start gap-3">
                         <div class="w-11 h-11 rounded-lg flex items-center justify-center text-xl shrink-0 border {{ $ach['unlocked'] ? 'bg-brass/20 border-brass' : 'bg-parchment-shade border-parchment-border grayscale' }}">
-                            <span>{{ $ach['icon'] }}</span>
+                            <x-glyph :name="$ach['icon']" class="{{ $ach['unlocked'] ? 'text-brass-dark' : 'text-ink-muted' }}" />
                         </div>
                         <div class="space-y-1 min-w-0">
                             <h4 class="font-display text-xs font-bold truncate {{ $ach['unlocked'] ? 'text-ink' : 'text-ink-muted' }}">
@@ -264,7 +264,7 @@
                         @else
                             <span class="font-body italic text-ink-muted">Verrouillé</span>
                         @endif
-                        <span class="font-display font-bold text-brass-dark">+{{ $ach['reward_coins'] }} 🪙</span>
+                        <span class="font-display font-bold text-brass-dark">+{{ $ach['reward_coins'] }} <x-glyph name="coin" /></span>
                     </div>
                 </div>
             @endforeach

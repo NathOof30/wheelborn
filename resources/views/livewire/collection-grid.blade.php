@@ -411,7 +411,7 @@
                                 Héros ciblés : <strong class="font-display font-bold text-ink tabular-nums">{{ $batchPreview['count'] }}</strong>
                             </span>
                             <span class="text-sm text-ink-sepia">
-                                Gain d'or total : <strong class="font-display font-bold text-brass-dark tabular-nums">+{{ number_format($batchPreview['coins'], 0, ',', ' ') }} 🪙</strong>
+                                Gain d'or total : <strong class="font-display font-bold text-brass-dark tabular-nums">+{{ number_format($batchPreview['coins'], 0, ',', ' ') }} <x-glyph name="coin" /></strong>
                             </span>
                         </div>
 
@@ -425,7 +425,7 @@
                                         </div>
                                         <div class="flex items-center gap-3 shrink-0 font-display text-xs font-bold tabular-nums">
                                             <span class="text-ink-sepia">{{ $c->power_score }} pts</span>
-                                            <span class="text-brass-dark">+{{ $c->recycle_value }} 🪙</span>
+                                            <span class="text-brass-dark">+{{ $c->recycle_value }} <x-glyph name="coin" /></span>
                                         </div>
                                     </div>
                                 @endforeach
@@ -461,7 +461,7 @@
                             class="btn-brass btn-brass--sm flex-1 sm:flex-initial tabular-nums"
                         >
                             <span wire:loading.remove wire:target="confirmBatchRecycle">
-                                Recycler {{ $batchPreview['count'] }} {{ Str::plural('héros', $batchPreview['count']) }} (+{{ number_format($batchPreview['coins'], 0, ',', ' ') }} 🪙)
+                                Recycler {{ $batchPreview['count'] }} {{ Str::plural('héros', $batchPreview['count']) }} (+{{ number_format($batchPreview['coins'], 0, ',', ' ') }} <x-glyph name="coin" />)
                             </span>
                             <span wire:loading wire:target="confirmBatchRecycle">Recyclage...</span>
                         </button>

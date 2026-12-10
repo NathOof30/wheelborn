@@ -63,7 +63,7 @@ class UserProfile extends Component
 
             if ($character->is_favorite) {
                 $character->update(['is_favorite' => false]);
-                $this->notify("⭐ {$character->name} a été retiré de ta vitrine.", 'info');
+                $this->notify("{$character->name} a été retiré de ta vitrine", 'info');
             } else {
                 $count = Character::where('user_id', $lockedUser->id)
                     ->where('pending_reveal', false)
@@ -72,13 +72,13 @@ class UserProfile extends Component
                     ->count();
 
                 if ($count >= 3) {
-                    $this->notify('Vitrine pleine ! Tu as déjà 3 héros favoris sélectionnés.', 'warning');
+                    $this->notify('Vitrine pleine : tu as déjà 3 héros favoris sélectionnés.', 'warning');
 
                     return;
                 }
 
                 $character->update(['is_favorite' => true]);
-                $this->notify("⭐ {$character->name} a été placé dans ta vitrine de profil !", 'success');
+                $this->notify("{$character->name} a été placé dans ta vitrine de profil", 'success');
             }
         });
     }
@@ -108,7 +108,7 @@ class UserProfile extends Component
             $character->update(['is_locked' => $nextLocked]);
 
             $this->notify(
-                $nextLocked ? "🔒 {$character->name} est désormais protégé." : "🔓 {$character->name} est déverrouillé.",
+                $nextLocked ? "{$character->name} est désormais protégé" : "{$character->name} est déverrouillé",
                 'info'
             );
         });
@@ -140,7 +140,7 @@ class UserProfile extends Component
             $coins = app(RecycleService::class)->recycle($user, (string) $character->id);
             $user->refresh();
 
-            $this->notify("♻️ {$character->name} a été recyclé avec succès pour +{$coins} 🪙 !", 'success');
+            $this->notify("{$character->name} a été recyclé pour +{$coins} pièces", 'success');
             $this->dispatch('sfx', sound: 'coin-drop');
             $this->dispatch('stats-updated',
                 coins: $user->coins,

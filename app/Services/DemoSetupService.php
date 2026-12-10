@@ -287,7 +287,7 @@ class DemoSetupService
         return [
             'email' => $user->email,
             'password' => self::PASSWORD,
-            'league' => $league->icon().' '.$league->label(),
+            'league' => $league->label(),
             'elo' => $user->elo,
             'coins' => $user->coins,
             'fighters' => $user->characters()->count(),

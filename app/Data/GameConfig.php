@@ -128,14 +128,14 @@ class GameConfig
         return [
             'rare_magnet' => [
                 'name' => 'Aimant à Pouvoirs Rares',
-                'icon' => '🧲',
+                'icon' => 'magnet',
                 'max_level' => 5,
                 'costs' => [200, 450, 750, 1100, 1600],
                 'bonus_per_level' => 3,
             ],
             'hero_forge' => [
                 'name' => 'Forge des Héros',
-                'icon' => '⚡',
+                'icon' => 'bolt',
                 'max_level' => 5,
                 'costs' => [150, 350, 650, 950, 1400],
                 'bonus_hp' => 3,
@@ -143,14 +143,14 @@ class GameConfig
             ],
             'arena_bonus' => [
                 'name' => 'Coffre de Guerre',
-                'icon' => '🛡️',
+                'icon' => 'shield',
                 'max_level' => 3,
                 'costs' => [300, 600, 1000],
                 'multipliers' => [1.25, 1.50, 2.00],
             ],
             'emergency_spin' => [
                 'name' => 'Jeton d\'Urgence',
-                'icon' => '🎟️',
+                'icon' => 'ticket',
                 'costs' => [120, 250], // Prix du 1er puis du 2e achat de la journée (2 achats max par jour)
             ],
         ];

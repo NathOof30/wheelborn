@@ -99,7 +99,7 @@
                     <x-slot name="trigger">
                         <button type="button" class="codex-account-trigger">
                             @if (Auth::user()->isAdmin())
-                                <span title="Administrateur" aria-hidden="true">👑</span>
+                                <x-glyph name="crown" class="text-brass-dark" title="Administrateur" />
                             @endif
                             <span class="max-w-[110px] truncate">{{ Auth::user()->name }}</span>
                             <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">

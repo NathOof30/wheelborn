@@ -27,7 +27,7 @@
 
                     <div class="flex-1 min-w-0">
                         <div class="font-display text-sm font-bold text-ink truncate">
-                            {{ $battle['opponent_kind'] === 'player' ? '⚔️' : '🤖' }} {{ $battle['opponent'] }}
+                            <x-glyph :name="$battle['opponent_kind'] === 'player' ? 'swords' : 'automaton'" /> {{ $battle['opponent'] }}
                         </div>
                         <div class="font-body text-xs italic text-ink-muted">{{ $battle['ago'] }}</div>
                     </div>

@@ -90,7 +90,7 @@ class WorkshopService
             }
 
             if ($lockedUser->coins < $cost) {
-                throw new DomainException("Pas assez de pièces : {$cost} 🪙 requises, tu en as {$lockedUser->coins}.");
+                throw new DomainException("Pas assez de pièces : {$cost} requises, tu en as {$lockedUser->coins}.");
             }
 
             $lockedUser->decrement('coins', $cost);
@@ -130,7 +130,7 @@ class WorkshopService
     }
 
     /**
-     * Achète une charge de spin quand le joueur n'en a plus (120 🪙, puis 250 🪙, 2 fois par jour au maximum).
+     * Achète une charge de spin quand le joueur n'en a plus (120 pièces, puis 250, 2 fois par jour au maximum).
      * Même protection que les améliorations : joueur et atelier verrouillés pendant la transaction.
      *
      * @return array{cost: int, coins: int, spin_charges: int}
@@ -160,7 +160,7 @@ class WorkshopService
             }
 
             if ($lockedUser->coins < $cost) {
-                throw new DomainException("Pas assez de pièces : {$cost} 🪙 requises, tu en as {$lockedUser->coins}.");
+                throw new DomainException("Pas assez de pièces : {$cost} requises, tu en as {$lockedUser->coins}.");
             }
 
             $lockedUser->update([

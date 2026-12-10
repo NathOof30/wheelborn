@@ -48,7 +48,7 @@
             <div class="flex flex-wrap items-center gap-2.5">
                 @if ($isAdmin)
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brass/20 border border-brass-dark/50 font-display text-xs font-bold uppercase tracking-wider text-brass-dark">
-                        <span>👑</span>
+                        <x-glyph name="crown" />
                         <span>Tickets illimités</span>
                     </span>
                 @else
@@ -182,13 +182,13 @@
                                     wire:loading.attr="disabled"
                                     @disabled($result)
                                     class="btn-cartouche btn-cartouche--sm shrink-0"
-                                    title="{{ $this->rerollCost === 0 ? 'Chercher un autre adversaire (1er essai gratuit)' : 'Chercher un autre adversaire (coûte '.$this->rerollCost.' 🪙)' }}"
+                                    title="{{ $this->rerollCost === 0 ? 'Chercher un autre adversaire (1er essai gratuit)' : 'Chercher un autre adversaire (coûte '.$this->rerollCost.' pièces)' }}"
                                 >
                                     <span>Autre</span>
                                     @if ($this->rerollCost === 0)
                                         <span class="px-1.5 py-0.5 rounded bg-forest/15 text-forest text-[10px] font-bold normal-case">Gratuit</span>
                                     @else
-                                        <span class="px-1.5 py-0.5 rounded bg-brass/25 text-ink text-[10px] font-bold normal-case">{{ $this->rerollCost }} 🪙</span>
+                                        <span class="px-1.5 py-0.5 rounded bg-brass/25 text-ink text-[10px] font-bold normal-case">{{ $this->rerollCost }} <x-glyph name="coin" /></span>
                                     @endif
                                 </button>
                             @endif
@@ -259,7 +259,7 @@
                             </svg>
                             <span>Combattre !</span>
                             @if (! $isAdmin)
-                                <span class="text-xs opacity-85 font-body normal-case">(-1 🎟️)</span>
+                                <span class="text-xs opacity-85 font-body normal-case">(−1 <x-glyph name="ticket" />)</span>
                             @endif
                         </span>
                         <span wire:loading wire:target="fight" class="inline-flex items-center gap-2">
@@ -325,7 +325,7 @@
                             </div>
 
                             <span class="{{ $comparison['initiative']['badge'] }}">
-                                <span>{{ $comparison['initiative']['icon'] }}</span>
+                                <x-glyph :name="$comparison['initiative']['icon']" />
                                 <span>{{ $comparison['initiative']['label'] }}</span>
                             </span>
 
@@ -478,7 +478,7 @@
                                 {{ $result['elo_delta'] >= 0 ? '+' : '' }}{{ $result['elo_delta'] }} Élo
                             </span>
                             <span class="px-3 py-1 rounded-md bg-parchment-light border border-parchment-border font-display text-xs font-bold text-brass-dark">
-                                +{{ $result['coins'] }} 🪙
+                                +{{ $result['coins'] }} <x-glyph name="coin" />
                             </span>
                             <span class="px-3 py-1 rounded-md bg-parchment-light border border-parchment-border font-display text-xs font-bold text-ink">
                                 +{{ $result['xp'] }} XP
@@ -488,7 +488,7 @@
                         @if ($result['league_change'])
                             @if ($result['league_change']['type'] === 'promotion')
                                 <div class="mx-auto max-w-sm rounded-lg border-2 border-brass bg-parchment-light px-4 py-3 space-y-1 shadow-md">
-                                    <div class="text-xl">{{ $result['league_change']['icon'] }}</div>
+                                    <x-glyph :name="$result['league_change']['icon']" class="text-xl" />
                                     <div class="font-display text-sm font-bold uppercase tracking-wider text-brass-dark">Promotion !</div>
                                     <div class="font-body text-sm text-ink">
                                         Vous entrez en ligue <strong class="font-display text-ink">{{ $result['league_change']['label'] }}</strong>.
@@ -496,7 +496,7 @@
                                 </div>
                             @else
                                 <div class="mx-auto max-w-sm rounded-lg border-2 border-wax/60 bg-wax/5 px-4 py-3 space-y-1">
-                                    <div class="text-xl">{{ $result['league_change']['icon'] }}</div>
+                                    <x-glyph :name="$result['league_change']['icon']" class="text-xl" />
                                     <div class="font-display text-sm font-bold uppercase tracking-wider text-wax">Relégation</div>
                                     <div class="font-body text-sm text-ink-sepia">
                                         Vous redescendez en ligue <strong class="font-display text-ink">{{ $result['league_change']['label'] }}</strong>. Quelques victoires et vous remontez !
@@ -687,7 +687,7 @@
                                 class="w-16 h-16 rounded-xl flex flex-col items-center justify-center border-2 bg-parchment-bright shrink-0"
                                 style="border-color: {{ $inspectedRival['league']['ink_color'] ?? '#6E4F0E' }};"
                             >
-                                <span class="text-2xl leading-none">{{ $inspectedRival['league']['icon'] ?? '🛡️' }}</span>
+                                <x-glyph :name="$inspectedRival['league']['icon'] ?? 'shield'" class="text-2xl" style="color: {{ $inspectedRival['league']['ink_color'] ?? '#6E4F0E' }};" />
                                 <span class="font-display text-[9px] uppercase font-bold mt-1" style="color: {{ $inspectedRival['league']['ink_color'] ?? '#6E4F0E' }};">
                                     {{ $inspectedRival['league']['name'] ?? 'Ligue' }}
                                 </span>

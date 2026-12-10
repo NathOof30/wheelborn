@@ -47,7 +47,7 @@
             <span class="font-display text-2xl font-bold text-brass-dark">
                 {{ $isAdmin ? '∞' : number_format($coins, 0, ',', ' ') }}
             </span>
-            <span class="text-lg" aria-hidden="true">🪙</span>
+            <x-glyph name="coin" class="text-lg" />
         </div>
     </div>
 
@@ -65,7 +65,7 @@
             >
                 @if ($unlocked)
                     <span class="workshop-unlock-badge absolute -top-3.5 left-1/2 px-3 py-1 rounded-full font-display text-[11px] font-bold bg-forest text-parchment-bright shadow-md whitespace-nowrap">
-                        ✨ Niveau {{ $upgrade['level'] }} débloqué !
+                        Niveau {{ $upgrade['level'] }} débloqué
                     </span>
                 @endif
 
@@ -73,7 +73,7 @@
                 <div class="flex items-start justify-between gap-3">
                     <div class="flex items-center gap-3 min-w-0">
                         <span class="w-11 h-11 rounded-full bg-parchment-shade/80 border border-brass-dark/45 flex items-center justify-center text-2xl shrink-0" aria-hidden="true">
-                            {{ $upgrade['icon'] }}
+                            <x-glyph :name="$upgrade['icon']" class="text-ink-sepia" />
                         </span>
                         <h3 class="font-display text-base font-bold text-ink leading-snug">
                             {{ $upgrade['name'] }}
@@ -114,7 +114,7 @@
                 <div class="mt-5 pt-4 border-t border-parchment-border/60">
                     @if ($upgrade['is_maxed'])
                         <div class="w-full py-2.5 px-3 rounded-md text-center font-display text-xs font-bold uppercase tracking-wider bg-brass/20 text-brass-dark border border-brass">
-                            👑 Niveau maximum atteint
+                            <x-glyph name="crown" /> Niveau maximum atteint
                         </div>
                     @else
                         <button
@@ -125,13 +125,13 @@
                             class="btn-brass w-full"
                         >
                             <span wire:loading.remove wire:target="purchase('{{ $key }}')">
-                                Améliorer · {{ number_format($upgrade['next_cost'], 0, ',', ' ') }} 🪙
+                                Améliorer · {{ number_format($upgrade['next_cost'], 0, ',', ' ') }} <x-glyph name="coin" />
                             </span>
                             <span wire:loading wire:target="purchase('{{ $key }}')">Amélioration...</span>
                         </button>
                         @if ($insufficient)
                             <p class="mt-2 text-center font-body text-xs font-bold text-wax">
-                                Fonds insuffisants : il manque {{ number_format($upgrade['missing'], 0, ',', ' ') }} 🪙
+                                Fonds insuffisants : il manque {{ number_format($upgrade['missing'], 0, ',', ' ') }} <x-glyph name="coin" />
                             </p>
                         @endif
                     @endif

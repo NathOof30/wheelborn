@@ -90,7 +90,7 @@
                             data-tooltip-tone="{{ $hasUnstable ? 'unstable' : 'synergy' }}"
                             aria-label="{{ $synergyTooltipTitle }}"
                         >
-                            <span aria-hidden="true">{{ $hasUnstable ? '⚡' : '✦' }}</span>
+                            <span aria-hidden="true">{{ $hasUnstable ? 'ϟ' : '✦' }}</span>
                             @if ($synergyCount > 1)
                                 <small class="syn-seal-count tabular-nums">{{ $synergyCount }}</small>
                             @endif
@@ -192,7 +192,7 @@
                             data-tooltip-tone="{{ $hasUnstable ? 'unstable' : 'synergy' }}"
                             aria-label="{{ $synergyTooltipTitle }}"
                         >
-                            <span aria-hidden="true">{{ $hasUnstable ? '⚡' : '✦' }}</span>
+                            <span aria-hidden="true">{{ $hasUnstable ? 'ϟ' : '✦' }}</span>
                             @if ($synergyCount > 1)
                                 <small class="syn-seal-count tabular-nums">{{ $synergyCount }}</small>
                             @endif
@@ -272,7 +272,7 @@
                             @if (! empty($ability['category']) && ! empty($ability['icon_id']))
                                 {!! $iconRegistry->renderInlineIcon($ability['category'], $ability['icon_id'], 'ability-svg-icon', $ability['label']) !!}
                             @else
-                                <span class="ability-glyph">{{ ! empty($ability['is_unstable']) ? '⚡' : '✦' }}</span>
+                                <span class="ability-glyph">{{ ! empty($ability['is_unstable']) ? 'ϟ' : '✦' }}</span>
                             @endif
                         </span>
                         <span class="verso-ability-name">{{ $ability['label'] }}</span>
@@ -336,13 +336,13 @@
                                 type="button"
                                 wire:click.stop="{{ $recycleMethod }}('{{ $folio['id'] }}')"
                                 wire:loading.attr="disabled"
-                                wire:confirm="Voulez-vous vraiment recycler {{ $safeNameForConfirm }} pour +{{ $folio['recycle_value'] }} 🪙 ?"
+                                wire:confirm="Voulez-vous vraiment recycler {{ $safeNameForConfirm }} pour +{{ $folio['recycle_value'] }} pièces ?"
                                 class="folio-act-transmute tabular-nums"
                                 data-no-flip
                                 tabindex="-1"
-                                title="Recycler pour +{{ $folio['recycle_value'] }} 🪙"
+                                title="Recycler pour +{{ $folio['recycle_value'] }} pièces"
                             >
-                                <span>+{{ $folio['recycle_value'] }} 🪙</span>
+                                <span>+{{ $folio['recycle_value'] }} <x-glyph name="coin" /></span>
                             </button>
                         @endif
                     </div>

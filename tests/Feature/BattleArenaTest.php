@@ -236,12 +236,12 @@ class BattleArenaTest extends TestCase
         $this->assertSame(50, $user->fresh()->coins);
         $this->assertFalse($user->fresh()->has_free_arena_reroll);
         $this->assertSame(10, $test->get('rerollCost'));
-        $test->assertSee('10 🪙');
+        $test->assertSee('10 <svg class="glyph"', false);
 
         // Test Anti-Triche F5 : recharger la page ne redonne PAS le reroll gratuit
         $reloaded = Livewire::actingAs($user)->test(BattleArena::class);
         $this->assertSame(10, $reloaded->get('rerollCost'));
-        $reloaded->assertSee('10 🪙');
+        $reloaded->assertSee('10 <svg class="glyph"', false);
 
         // 2e reroll : payant (coûte 10 pièces)
         $test->call('rerollOpponent')
@@ -319,7 +319,7 @@ class BattleArenaTest extends TestCase
         // 2e reroll : doit échouer car seulement 5 pièces
         $test->call('rerollOpponent');
         $this->assertSame(5, $user->fresh()->coins); // Aucune pièce déduite
-        $test->assertSee('Pas assez de pièces (10 🪙 requis)');
+        $test->assertSee('Pas assez de pièces (10 requises)');
     }
 }
 

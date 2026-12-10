@@ -33,7 +33,7 @@
         :class="{ 'scale-110 brightness-125': bumpCoins }"
         title="Pièces d'or"
     >
-        <span aria-hidden="true">🪙</span>
+        <x-glyph name="coin" />
         @if ($isAdmin)
             <span>∞</span>
         @else
@@ -44,7 +44,7 @@
     <span class="hud-chip--sep" aria-hidden="true"></span>
 
     <div class="hud-chip" title="{{ $leagueLabel }} · {{ $elo }} Élo">
-        <span aria-hidden="true">{{ $leagueIcon }}</span>
+        <x-glyph :name="$leagueIcon" />
         <span x-text="elo">{{ $elo }}</span>
     </div>
 

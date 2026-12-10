@@ -14,28 +14,28 @@ class Achievement extends Model
     public const DEFINITIONS = [
         'first_blood' => [
             'name'        => 'Premier Sang',
-            'icon'        => '🩸',
+            'icon'        => 'drop',
             'description' => 'Remporter ta première victoire en arène.',
             'title'       => 'Gladiateur',
             'reward'      => 100,
         ],
         'master_alchemist' => [
             'name'        => 'Maître Alchimiste',
-            'icon'        => '⚗️',
+            'icon'        => 'flask',
             'description' => 'Recycler 10 cartes.',
             'title'       => 'Alchimiste',
             'reward'      => 150,
         ],
         'divine_blessing' => [
             'name'        => 'Bénédiction Divine',
-            'icon'        => '🌟',
+            'icon'        => 'star',
             'description' => 'Obtenir une carte Légendaire.',
             'title'       => 'Élu des Dieux',
             'reward'      => 250,
         ],
         'unstable_combination' => [
             'name'        => 'Combinaison Instable',
-            'icon'        => '💥',
+            'icon'        => 'burst',
             'description' => 'Tirer une synergie à risque.',
             'title'       => 'Apprenti Sorcier',
             'reward'      => 150,

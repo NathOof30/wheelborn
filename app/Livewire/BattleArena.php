@@ -230,8 +230,8 @@ class BattleArena extends Component
     private function opponentLabel(): string
     {
         return $this->opponent['kind'] === 'player'
-            ? "⚔️ Joueur : {$this->opponent['owner']}"
-            : "🤖 Bot d'arène · Fantôme";
+            ? "Joueur : {$this->opponent['owner']}"
+            : "Bot d'arène · Fantôme";
     }
 
     #[Computed]
@@ -248,28 +248,28 @@ class BattleArena extends Component
             'hp' => [
                 'label' => 'Points de Vie',
                 'short' => 'PV',
-                'icon' => '❤️',
+                'icon' => 'heart',
                 'c_val' => (int) $challenger['hp'],
                 'o_val' => (int) $opponent['hp'],
             ],
             'strength' => [
                 'label' => 'Force d\'Attaque',
                 'short' => 'Force',
-                'icon' => '⚔️',
+                'icon' => 'swords',
                 'c_val' => (int) $challenger['strength'],
                 'o_val' => (int) $opponent['strength'],
             ],
             'speed' => [
                 'label' => 'Vitesse & Initiative',
                 'short' => 'Vitesse',
-                'icon' => '⚡',
+                'icon' => 'bolt',
                 'c_val' => (int) $challenger['speed'],
                 'o_val' => (int) $opponent['speed'],
             ],
             'defense' => [
                 'label' => 'Défense & Armure',
                 'short' => 'Défense',
-                'icon' => '🛡️',
+                'icon' => 'shield',
                 'c_val' => (int) $challenger['defense'],
                 'o_val' => (int) $opponent['defense'],
             ],
@@ -290,17 +290,17 @@ class BattleArena extends Component
             $speedDiff > 0 => [
                 'label' => 'Tu frappes en 1er',
                 'badge' => 'codex-init-badge codex-init-badge--player',
-                'icon' => '⚡',
+                'icon' => 'bolt',
             ],
             $speedDiff < 0 => [
                 'label' => 'L\'adversaire frappe en 1er',
                 'badge' => 'codex-init-badge codex-init-badge--opponent',
-                'icon' => '⚠️',
+                'icon' => 'warning',
             ],
             default => [
                 'label' => 'Égalité (Tirage 50/50)',
                 'badge' => 'codex-init-badge codex-init-badge--draw',
-                'icon' => '🪙',
+                'icon' => 'coin',
             ],
         };
 
@@ -334,7 +334,7 @@ class BattleArena extends Component
         $this->nextTicketSeconds = $energy->getNextArenaRegenSeconds($user);
     }
 
-    /** Coût en or du changement d'adversaire (1er gratuit après un combat, puis 10 🪙). */
+    /** Coût en or du changement d'adversaire (1er gratuit après un combat, puis 10 pièces). */
     #[Computed]
     public function rerollCost(): int
     {
@@ -397,7 +397,7 @@ class BattleArena extends Component
         $user->refresh();
 
         if (! $debit['ok']) {
-            $this->error = "Pas assez de pièces ({$debit['cost']} 🪙 requis) pour chercher un autre adversaire.";
+            $this->error = "Pas assez de pièces ({$debit['cost']} requises) pour chercher un autre adversaire.";
 
             return;
         }
@@ -431,7 +431,7 @@ class BattleArena extends Component
         $this->refreshTickets();
 
         if ($outcome === null) {
-            $this->error = "Plus de ticket d'arène ! Un nouveau ticket arrive dans {$this->nextTicketIn}.";
+            $this->error = "Plus de ticket d'arène. Un nouveau ticket arrive dans {$this->nextTicketIn}.";
 
             return;
         }
