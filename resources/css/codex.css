@@ -837,6 +837,15 @@ body.codex-body ::-webkit-scrollbar-thumb:hover {
     flex-shrink: 0;
 }
 
+/* Glyphe d'interface (<x-glyph>) : suit la taille et la couleur du texte. */
+.glyph {
+    display: inline-block;
+    width: 1.1em;
+    height: 1.1em;
+    vertical-align: -0.2em;
+    flex-shrink: 0;
+}
+
 /* ==========================================================================
    VOLVELLE ARCANIQUE 3 ANNEAUX
    ========================================================================== */

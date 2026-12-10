@@ -12,7 +12,7 @@ use Tests\TestCase;
 
 /**
  * T4.3 : Ticket d'Urgence, achat d'une charge de spin quand la réserve est vide
- * (120 🪙 puis 250 🪙, 2 achats par jour au maximum).
+ * (120 pièces puis 250, 2 achats par jour au maximum).
  */
 class EmergencySpinTest extends TestCase
 {
@@ -135,7 +135,7 @@ class EmergencySpinTest extends TestCase
 
         $empty = $this->playerWithoutCharges();
         Livewire::actingAs($empty)->test(CharacterWheel::class)
-            ->assertSee("Ticket d'Urgence : +1 charge (120 🪙)", false)
+            ->assertSee("Ticket d'Urgence : +1 charge (120 <svg class=\"glyph\"", false)
             ->call('buyEmergencySpin')
             ->assertSet('spinCharges', 1)
             ->assertSet('coins', 880)
@@ -152,7 +152,7 @@ class EmergencySpinTest extends TestCase
         $user = $this->playerWithoutCharges(coins: 50);
 
         Livewire::actingAs($user)->test(CharacterWheel::class)
-            ->assertSee('Pas assez de pièces (50/120 🪙)', false)
+            ->assertSee('Pas assez de pièces (50/120 <svg class="glyph"', false)
             ->call('buyEmergencySpin')
             ->assertSet('spinCharges', 0)
             ->assertSet('notificationType', 'error');

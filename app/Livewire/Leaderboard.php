@@ -17,9 +17,9 @@ use Livewire\Component;
 class Leaderboard extends Component
 {
     private const PODIUM = [
-        1 => ['color' => '#74520A', 'medal' => '🥇', 'height' => 148],
-        2 => ['color' => '#536270', 'medal' => '🥈', 'height' => 116],
-        3 => ['color' => '#8A4F24', 'medal' => '🥉', 'height' => 92],
+        1 => ['color' => '#74520A', 'height' => 148],
+        2 => ['color' => '#536270', 'height' => 116],
+        3 => ['color' => '#8A4F24', 'height' => 92],
     ];
 
     // Onglet actif ("all" ou une ligue), gardé dans l'URL pour pouvoir partager le lien
@@ -98,7 +98,7 @@ class Leaderboard extends Component
         }, array_reverse(League::cases()));
 
         return [
-            ['value' => 'all', 'label' => 'Tous', 'icon' => '🏆', 'color' => '#6E4F0E', 'ink_color' => '#6E4F0E'],
+            ['value' => 'all', 'label' => 'Tous', 'icon' => 'trophy', 'color' => '#6E4F0E', 'ink_color' => '#6E4F0E'],
             ...$leagueTabs,
         ];
     }
@@ -110,7 +110,7 @@ class Leaderboard extends Component
         return app(LeaderboardService::class)->top(League::tryFrom($this->league));
     }
 
-    /** Top 3 dans l'ordre visuel du podium (2e, 1er, 3e), avec couleur, médaille et hauteur de marche. */
+    /** Top 3 dans l'ordre visuel du podium (2e, 1er, 3e), avec couleur et hauteur de marche. */
     #[Computed]
     public function podium(): array
     {

@@ -134,10 +134,10 @@ class CharacterWheel extends Component
                 ->update(['pending_reveal' => false]);
 
             $this->revealedCharacter = $latest->toArray();
-            $this->notify('Tirage en attente récupéré ! (Vos tirages orphelins antérieurs ont rejoint votre collection).', 'info');
+            $this->notify('Tirage en attente récupéré. (Vos tirages orphelins antérieurs ont rejoint votre collection).', 'info');
         } else {
             $this->revealedCharacter = $pendings->first()->toArray();
-            $this->notify('Tirage en attente récupéré ! Veuillez choisir de le garder ou de le recycler.', 'info');
+            $this->notify('Tirage en attente récupéré. Veuillez choisir de le garder ou de le recycler.', 'info');
         }
 
         $this->aimWheels($this->revealedCharacter, 0);
@@ -188,7 +188,7 @@ class CharacterWheel extends Component
 
         try {
             $purchase = app(WorkshopService::class)->buyEmergencySpin($user);
-            $this->notify("🎟️ Ticket d'Urgence utilisé : +1 charge de tirage (-{$purchase['cost']} 🪙) !", 'success');
+            $this->notify("Ticket d'Urgence utilisé : +1 charge de tirage (−{$purchase['cost']} pièces)", 'success');
         } catch (DomainException $e) {
             $this->notify($e->getMessage(), 'error');
         }
@@ -242,14 +242,14 @@ class CharacterWheel extends Component
                         steps: $this->volvelleStepsPayload($this->revealedCharacter),
                         rotations: $this->wheelRotations,
                     );
-                    $this->notify('Vous avez un tirage non finalisé en attente ! Choisissez de le garder ou de le recycler.', 'warning');
+                    $this->notify('Vous avez un tirage non finalisé en attente. Choisissez de le garder ou de le recycler.', 'warning');
 
                     return;
                 }
 
                 $energy = app(EnergyManagerService::class);
                 if (! $user->isAdmin() && ! $energy->consumeSpin($user)) {
-                    $this->notify('Aucune charge de tirage disponible ! Attends la recharge.', 'error');
+                    $this->notify('Aucune charge de tirage disponible. Attends la recharge.', 'error');
 
                     return;
                 }
@@ -259,7 +259,7 @@ class CharacterWheel extends Component
 
                 if ($isLucky) {
                     $user->update(['pity_counter' => 0]);
-                    $this->notify('🌟 SUPER SPIN DÉCLENCHÉ ! Tirage exceptionnel garanti !', 'success');
+                    $this->notify('Super Spin déclenché : tirage exceptionnel garanti', 'success');
                 } else {
                     $user->increment('pity_counter');
                 }
@@ -561,7 +561,7 @@ class CharacterWheel extends Component
         });
 
         $this->revealedCharacter = null;
-        $this->notify("{$charName} a rejoint votre collection !", 'success');
+        $this->notify("{$charName} a rejoint votre collection", 'success');
         $this->refreshState();
         $this->dispatchStatsUpdated();
         $this->dispatch('codex-volvelle-reset');
@@ -578,7 +578,7 @@ class CharacterWheel extends Component
 
         try {
             $coins = app(RecycleService::class)->recycle($user, $charId);
-            $this->notify("+{$coins} 🪙 récupérées par recyclage !", 'success');
+            $this->notify("+{$coins} pièces récupérées par recyclage", 'success');
             $this->dispatch('sfx', sound: 'coin-drop');
         } catch (Throwable $e) {
             $this->notify("Impossible de recycler ce combattant : {$e->getMessage()}", 'error');
@@ -604,7 +604,7 @@ class CharacterWheel extends Component
         auth()->user()->increment('coins', $amount);
         $this->refreshState();
         $this->dispatchStatsUpdated();
-        $this->notify("+{$amount} 🪙 ajoutées pour les tests !", 'success');
+        $this->notify("+{$amount} pièces ajoutées pour les tests", 'success');
     }
 
     public function adminTriggerSuperSpin(): void
@@ -617,7 +617,7 @@ class CharacterWheel extends Component
         auth()->user()->update(['pity_counter' => $pityThreshold]);
         $this->refreshState();
         $this->dispatchStatsUpdated();
-        $this->notify("✨ Jauge de chance maximisée à {$pityThreshold}/{$pityThreshold} ! Le prochain spin est un Super Spin !", 'success');
+        $this->notify("Jauge de chance maximisée à {$pityThreshold}/{$pityThreshold} : le prochain spin est un Super Spin", 'success');
     }
 
     public function adminResetPity(): void
@@ -674,14 +674,14 @@ class CharacterWheel extends Component
                 rotations: $this->wheelRotations,
                 reveal: $this->volvelleRevealPayload($this->revealedCharacter),
             );
-            $this->notify("🎡 Tirage personnalisé lancé sur la Roue : {$character->name} !", 'info');
+            $this->notify("Tirage personnalisé lancé sur la Roue : {$character->name}", 'info');
         } else {
             $this->aimWheels($this->revealedCharacter, 0);
             $this->dispatch('codex-volvelle-sync-steps',
                 steps: $this->volvelleStepsPayload($this->revealedCharacter),
                 rotations: $this->wheelRotations,
             );
-            $this->notify("🎯 Combattant personnalisé forgé : {$character->name} !", 'success');
+            $this->notify("Combattant personnalisé forgé : {$character->name}", 'success');
         }
 
         $this->refreshState();

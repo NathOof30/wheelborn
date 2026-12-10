@@ -18,7 +18,7 @@
         <div class="space-y-4">
             <div class="codex-panel codex-panel--gold p-4 flex flex-wrap items-center justify-between gap-4">
                 <div class="flex items-center gap-3">
-                    <span class="w-9 h-9 rounded-full bg-brass/20 border border-brass-dark/50 flex items-center justify-center text-lg shrink-0" aria-hidden="true">👑</span>
+                    <span class="w-9 h-9 rounded-full bg-brass/20 border border-brass-dark/50 flex items-center justify-center text-lg shrink-0" aria-hidden="true"><x-glyph name="crown" /></span>
                     <div>
                         <h3 class="font-display font-bold text-sm text-ink flex items-center gap-2">
                             <span>Atelier Administrateur</span>
@@ -30,16 +30,16 @@
 
                 <div class="flex flex-wrap items-center gap-2">
                     <button type="button" wire:click="adminAddCoins(50000)" class="btn-cartouche btn-cartouche--sm">
-                        +50 000 🪙
+                        +50 000 <x-glyph name="coin" />
                     </button>
                     <button type="button" wire:click="adminTriggerSuperSpin" class="btn-cartouche btn-cartouche--sm">
-                        🌟 Forcer Super Spin (10/10)
+                        Forcer Super Spin (10/10)
                     </button>
                     <button type="button" wire:click="adminResetPity" class="btn-cartouche btn-cartouche--sm">
                         Reset Pity
                     </button>
                     <button type="button" wire:click="toggleAdminForge" class="btn-brass btn-brass--sm">
-                        <span>🧪 Forge Personnalisée</span>
+                        <span>Forge personnalisée</span>
                         <span class="text-xs opacity-80">{{ $showAdminForge ? '▲' : '▼' }}</span>
                     </button>
                 </div>
@@ -125,7 +125,7 @@
                                 <div class="flex items-center gap-2 flex-wrap">
                                     @forelse ($this->adminDetectedSynergies as $syn)
                                         <span class="px-2.5 py-0.5 rounded-full font-display text-xs font-bold border {{ ! empty($syn['is_unstable']) ? 'bg-wax/10 border-wax/40 text-wax' : 'bg-brass/20 border-brass-dark/40 text-brass-dark' }}">
-                                            {{ ! empty($syn['is_unstable']) ? '⚡' : '✦' }} {{ $syn['name'] }}
+                                            {{ ! empty($syn['is_unstable']) ? 'ϟ' : '✦' }} {{ $syn['name'] }}
                                         </span>
                                     @empty
                                         <span class="text-sm italic text-ink-muted">Aucune synergie directe</span>
@@ -332,19 +332,19 @@
                             @disabled($coins < $emergencyCost)
                             class="btn-brass btn-brass--sm w-full"
                         >
-                            <span wire:loading.remove wire:target="buyEmergencySpin">🎟️ Ticket d'Urgence : +1 charge ({{ $emergencyCost }} 🪙)</span>
+                            <span wire:loading.remove wire:target="buyEmergencySpin"><x-glyph name="ticket" /> Ticket d'Urgence : +1 charge ({{ $emergencyCost }} <x-glyph name="coin" />)</span>
                             <span wire:loading wire:target="buyEmergencySpin">Achat en cours...</span>
                         </button>
                         <span class="text-xs font-display font-semibold text-ink-sepia">
                             @if ($coins < $emergencyCost)
-                                Pas assez de pièces ({{ $coins }}/{{ $emergencyCost }} 🪙)
+                                Pas assez de pièces ({{ $coins }}/{{ $emergencyCost }} <x-glyph name="coin" />)
                             @else
                                 {{ $emergencyRemaining }} achat{{ $emergencyRemaining > 1 ? 's' : '' }} restant{{ $emergencyRemaining > 1 ? 's' : '' }} aujourd'hui
                             @endif
                         </span>
                     @else
                         <span class="text-xs font-display font-semibold text-ink-muted">
-                            🎟️ Tickets d'Urgence épuisés pour aujourd'hui
+                            Tickets d'Urgence épuisés pour aujourd'hui
                         </span>
                     @endif
                 </div>
@@ -413,7 +413,7 @@
                                 wire:loading.attr="disabled"
                                 class="btn-cartouche flex-1 whitespace-nowrap tabular-nums"
                             >
-                                <span wire:loading.remove wire:target="recycleCharacter">Recycler (+{{ $revealedCharacter['recycle_value'] }} 🪙)</span>
+                                <span wire:loading.remove wire:target="recycleCharacter">Recycler (+{{ $revealedCharacter['recycle_value'] }} <x-glyph name="coin" />)</span>
                                 <span wire:loading wire:target="recycleCharacter">Recyclage...</span>
                             </button>
                         </div>
@@ -458,7 +458,7 @@
                                             :class="{ 'is-unstable': Boolean(assembly.reveal?.synergy?.has_unstable) }"
                                             aria-hidden="true"
                                         >
-                                            <span x-text="assembly.reveal?.synergy?.has_unstable ? '⚡' : '✦'">✦</span>
+                                            <span x-text="assembly.reveal?.synergy?.has_unstable ? 'ϟ' : '✦'">✦</span>
                                             <small
                                                 x-show="(assembly.reveal?.synergy?.count || 0) > 1"
                                                 class="syn-seal-count tabular-nums"

@@ -39,7 +39,7 @@ class LeaguePromotionTest extends TestCase
         $this->assertTrue($result['won']);
         $this->assertSame('promotion', $result['league_change']['type']);
         $this->assertSame('Argent', $result['league_change']['label']);
-        $this->assertSame('🥈', $result['league_change']['icon']);
+        $this->assertSame('medal', $result['league_change']['icon']);
     }
 
     public function test_no_promotion_when_staying_in_the_same_league(): void

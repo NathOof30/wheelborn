@@ -31,7 +31,7 @@ class PlayerHud extends Component
     public bool $isAdmin = false;
 
     #[Locked]
-    public string $leagueIcon = '🥉';
+    public string $leagueIcon = 'medal';
 
     #[Locked]
     public string $leagueLabel = 'Argent';

@@ -155,7 +155,7 @@ class WelcomePageTest extends TestCase
             ->assertSee('Valérian Brise-Fer')
             ->assertSee('Sylvaëlle Foudre-Arc')
             ->assertSee('Kaelgor le Tellurique')
-            ->assertSee('250 🪙')
+            ->assertSee('250 pièces')
             ->assertSee('512')
             ->assertSee('16')
             ->assertSee('10/10')

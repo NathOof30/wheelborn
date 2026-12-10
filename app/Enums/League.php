@@ -55,11 +55,11 @@ enum League: string
     public function icon(): string
     {
         return match($this) {
-            self::Bronze   => '🥉',
-            self::Silver   => '🥈',
-            self::Gold     => '🥇',
-            self::Platinum => '💎',
-            self::Master   => '👑',
+            self::Bronze   => 'medal',
+            self::Silver   => 'medal',
+            self::Gold     => 'medal',
+            self::Platinum => 'shield',
+            self::Master   => 'crown',
         };
     }
 

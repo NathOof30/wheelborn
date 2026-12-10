@@ -230,7 +230,7 @@ class AudioManager {
 
 export const audio = new AudioManager();
 
-/** Composant Alpine du bouton 🔊 / 🔇 de la barre de navigation. */
+/** Composant Alpine du bouton son (activé / coupé) de la barre de navigation. */
 export function sfxToggle() {
     return {
         enabled: audio.isEnabled(),

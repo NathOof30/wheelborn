@@ -170,7 +170,7 @@
                             <div class="welcome-hero-starter">
                                 <span class="welcome-hero-starter-tag">Gratuit</span>
                                 <span>
-                                    {{ $metrics['starter']['spin_charges'] }} tirages, {{ $metrics['starter']['arena_tickets'] }} duels &amp; {{ $metrics['starter']['coins'] }} 🪙 offerts dès l'inscription
+                                    {{ $metrics['starter']['spin_charges'] }} tirages, {{ $metrics['starter']['arena_tickets'] }} duels &amp; {{ $metrics['starter']['coins'] }} pièces offerts dès l'inscription
                                 </span>
                             </div>
                         </div>
@@ -203,7 +203,7 @@
                     <article class="welcome-seal-card">
                         <span class="welcome-seal-value tabular-nums">{{ $metrics['synergies_count'] }}</span>
                         <span class="welcome-seal-label">Synergies Secrètes</span>
-                        <span class="welcome-seal-meta">dont {{ $metrics['unstable_synergies_count'] }} Instables ⚡</span>
+                        <span class="welcome-seal-meta">dont {{ $metrics['unstable_synergies_count'] }} Instables</span>
                     </article>
 
                     <article class="welcome-seal-card">
@@ -351,7 +351,7 @@
                                     <div class="welcome-demo-syn-list">
                                         @foreach ($preset['synergies'] as $syn)
                                             <span class="welcome-demo-syn-badge {{ $syn['is_unstable'] ? 'is-unstable' : '' }}">
-                                                <span aria-hidden="true">{{ $syn['is_unstable'] ? '⚡' : '✦' }}</span>
+                                                <span aria-hidden="true">{{ $syn['is_unstable'] ? 'ϟ' : '✦' }}</span>
                                                 <span>{{ $syn['name'] }}</span>
                                             </span>
                                         @endforeach
@@ -530,7 +530,7 @@
                                 @if ($league['is_starter'])
                                     <span class="welcome-league-starter-badge">Départ · 1000 Élo</span>
                                 @endif
-                                <span class="welcome-league-icon" aria-hidden="true">{{ $league['icon'] }}</span>
+                                <x-glyph :name="$league['icon']" class="welcome-league-icon" />
                                 <strong class="welcome-league-name">{{ $league['label'] }}</strong>
                                 <span class="welcome-league-range tabular-nums">{{ $league['range_label'] }} Élo</span>
                             </article>
@@ -642,7 +642,7 @@
                     <div class="welcome-cta-pack">
                         <span class="welcome-cta-chip">{{ $metrics['starter']['spin_charges'] }} charges de tirage</span>
                         <span class="welcome-cta-chip">{{ $metrics['starter']['arena_tickets'] }} tickets d'arène</span>
-                        <span class="welcome-cta-chip">{{ $metrics['starter']['coins'] }} 🪙</span>
+                        <span class="welcome-cta-chip">{{ $metrics['starter']['coins'] }} <x-glyph name="coin" /></span>
                         <span class="welcome-cta-chip">{{ $metrics['starter']['elo'] }} Élo (Ligue {{ $metrics['starter']['league_label'] }})</span>
                     </div>
 

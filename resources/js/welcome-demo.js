@@ -382,7 +382,7 @@ const initMiniVolvelle = () => {
 
         const badges = list.map((syn) => {
             const cls = syn.is_unstable ? 'welcome-demo-syn-badge is-unstable' : 'welcome-demo-syn-badge';
-            const glyph = syn.is_unstable ? '⚡' : '✦';
+            const glyph = syn.is_unstable ? 'ϟ' : '✦';
             return `<span class="${cls}"><span aria-hidden="true">${glyph}</span><span>${escapeHtml(syn.name)}</span></span>`;
         }).join('');
 

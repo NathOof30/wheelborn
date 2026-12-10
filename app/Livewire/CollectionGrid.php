@@ -199,16 +199,16 @@ class CollectionGrid extends Component
                     ->count();
 
                 if ($currentFavoritesCount >= 3) {
-                    $this->notify('Vitrine pleine ! Tu as déjà 3 héros favoris sélectionnés. Retire une étoile pour en ajouter un nouveau.', 'warning');
+                    $this->notify('Vitrine pleine : tu as déjà 3 héros favoris sélectionnés. Retire une étoile pour en ajouter un nouveau.', 'warning');
 
                     return;
                 }
 
                 $character->update(['is_favorite' => true]);
-                $this->notify("⭐ {$character->name} a été ajouté à tes favoris (vitrine de profil) !", 'success');
+                $this->notify("{$character->name} a été ajouté à tes favoris (vitrine de profil)", 'success');
             } else {
                 $character->update(['is_favorite' => false]);
-                $this->notify("☆ {$character->name} a été retiré de tes favoris.", 'info');
+                $this->notify("{$character->name} a été retiré de tes favoris", 'info');
             }
         });
     }
@@ -240,9 +240,9 @@ class CollectionGrid extends Component
             $character->update(['is_locked' => $nextLocked]);
 
             if ($nextLocked) {
-                $this->notify("🔒 {$character->name} est désormais verrouillé et protégé du recyclage.", 'info');
+                $this->notify("{$character->name} est désormais verrouillé et protégé du recyclage", 'info');
             } else {
-                $this->notify("🔓 {$character->name} a été déverrouillé.", 'info');
+                $this->notify("{$character->name} a été déverrouillé", 'info');
             }
         });
     }
@@ -261,7 +261,7 @@ class CollectionGrid extends Component
             $coins = app(RecycleService::class)->recycle($user, $characterId);
             $user->refresh();
 
-            $this->notify("+{$coins} 🪙 ajoutées à votre solde suite au recyclage !", 'success');
+            $this->notify("+{$coins} pièces ajoutées à votre solde suite au recyclage", 'success');
             $this->dispatch('sfx', sound: 'coin-drop');
             $this->dispatch('stats-updated',
                 coins: $user->coins,
@@ -332,7 +332,7 @@ class CollectionGrid extends Component
             if ($result['count'] === 0) {
                 $this->notify('Aucun combattant éligible à recycler avec ces critères (les cartes verrouillées sont protégées).', 'info');
             } else {
-                $this->notify("♻️ Recyclage de masse réussi : {$result['count']} combattants recyclés pour +{$result['coins']} 🪙 !", 'success');
+                $this->notify("Recyclage de masse : {$result['count']} combattants recyclés pour +{$result['coins']} pièces", 'success');
                 $this->dispatch('sfx', sound: 'coin-drop');
                 $this->dispatch('stats-updated',
                     coins: $user->coins,

@@ -14,7 +14,7 @@
                 class="filter-chip {{ $league === $tab['value'] ? 'is-active' : '' }}"
                 style="--chip-hex: {{ $tabHex }};"
             >
-                <span>{{ $tab['icon'] }}</span>
+                <x-glyph :name="$tab['icon']" />
                 <span>{{ $tab['label'] }}</span>
             </button>
         @endforeach
@@ -32,7 +32,7 @@
                 @foreach ($this->podium as $player)
                     @php $pLeagueInk = FolioCardPresenter::leagueInkColor((string) ($player['league']['value'] ?? 'silver')); @endphp
                     <div wire:key="podium-{{ $player['id'] }}" class="flex flex-col items-center w-28 sm:w-40 min-w-0">
-                        <div class="text-3xl sm:text-4xl mb-1 leading-none">{{ $player['medal'] }}</div>
+                        <x-glyph name="medal" class="mb-1 text-3xl sm:text-4xl" style="color: {{ $player['color'] }};" />
                         <a
                             href="{{ route('player.profile', $player['name']) }}"
                             class="font-display font-bold text-ink hover:text-wax transition text-xs sm:text-sm truncate max-w-full"
@@ -41,7 +41,7 @@
                             {{ $player['name'] }}
                         </a>
                         <div class="font-display text-[11px] font-bold mb-2 truncate max-w-full" style="color: {{ $pLeagueInk }};">
-                            {{ $player['league']['icon'] }} {{ $player['league']['label'] }}
+                            <x-glyph :name="$player['league']['icon']" /> {{ $player['league']['label'] }}
                         </div>
                         <button
                             type="button"
@@ -110,7 +110,7 @@
                         </span>
 
                         <span class="w-24 text-right font-display text-xs font-bold shrink-0" style="color: {{ $rowLeagueInk }};">
-                            {{ $player['league']['icon'] }} {{ $player['league']['label'] }}
+                            <x-glyph :name="$player['league']['icon']" /> {{ $player['league']['label'] }}
                         </span>
 
                         <span class="w-16 text-right font-display text-sm font-bold text-brass-dark shrink-0">
@@ -132,7 +132,7 @@
                 <span class="font-display text-base font-bold text-parchment-bright shrink-0">#{{ $this->currentPlayer['rank'] }}</span>
                 <span class="flex-1 font-display text-sm font-bold text-parchment-bright truncate">{{ $this->currentPlayer['name'] }}</span>
                 <span class="font-display text-xs font-bold text-brass-light shrink-0">
-                    {{ $this->currentPlayer['league']['icon'] }} {{ $this->currentPlayer['league']['label'] }}
+                    <x-glyph :name="$this->currentPlayer['league']['icon']" /> {{ $this->currentPlayer['league']['label'] }}
                 </span>
                 <span class="font-display text-sm font-bold text-brass-light shrink-0">{{ $this->currentPlayer['elo'] }} Élo</span>
             </div>
@@ -168,7 +168,7 @@
                             class="w-16 h-16 rounded-xl flex flex-col items-center justify-center border-2 bg-parchment-bright shrink-0"
                             style="border-color: {{ $inspectedPlayer['league']['ink_color'] ?? '#6E4F0E' }};"
                         >
-                            <span class="text-2xl leading-none">{{ $inspectedPlayer['league']['icon'] ?? '🛡️' }}</span>
+                            <x-glyph :name="$inspectedPlayer['league']['icon'] ?? 'shield'" class="text-2xl" style="color: {{ $inspectedPlayer['league']['ink_color'] ?? '#6E4F0E' }};" />
                             <span class="font-display text-[9px] uppercase font-bold mt-1" style="color: {{ $inspectedPlayer['league']['ink_color'] ?? '#6E4F0E' }};">
                                 {{ $inspectedPlayer['league']['name'] ?? 'Ligue' }}
                             </span>

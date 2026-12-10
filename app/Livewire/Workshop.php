@@ -71,7 +71,7 @@ class Workshop extends Component
         $this->justUnlocked = $upgrade;
         unset($this->upgrades);
 
-        $this->notify("{$definition['icon']} {$definition['name']} débloqué au niveau {$result['level']} ! (-{$result['cost']} 🪙)", 'success');
+        $this->notify("{$definition['name']} débloqué au niveau {$result['level']} (−{$result['cost']} pièces)", 'success');
 
         // Met à jour la barre HUD sans rechargement de page
         $this->dispatch('stats-updated', coins: $user->coins, elo: $user->elo, spinCharges: $user->spin_charges);

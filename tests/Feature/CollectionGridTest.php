@@ -155,7 +155,7 @@ class CollectionGridTest extends TestCase
 
         Livewire::test(CollectionGrid::class)
             ->call('recycleCharacter', $character->id)
-            ->assertSee('+90 🪙 ajoutées à votre solde')
+            ->assertSee('+90 pièces ajoutées à votre solde')
             ->assertDispatched('sfx', sound: 'coin-drop');
 
         $user->refresh();
@@ -600,7 +600,7 @@ class CollectionGridTest extends TestCase
             ->call('confirmBatchRecycle')
             ->assertSet('showBatchModal', false)
             ->assertDispatched('stats-updated')
-            ->assertSee('2 combattants recyclés pour +130 🪙');
+            ->assertSee('2 combattants recyclés pour +130 pièces');
 
         $user->refresh();
         // 50 init + 60 (common1) + 70 (common2) = 180 coins
@@ -744,7 +744,7 @@ class CollectionGridTest extends TestCase
             ->call('confirmBatchRecycle')
             ->assertSet('showBatchModal', false)
             ->assertDispatched('stats-updated')
-            ->assertSee('1 combattants recyclés pour +70 🪙');
+            ->assertSee('1 combattants recyclés pour +70 pièces');
 
         $user->refresh();
         $this->assertEquals(170, $user->coins);
@@ -837,7 +837,7 @@ class CollectionGridTest extends TestCase
 
         Livewire::test(CollectionGrid::class)
             ->call('recycleCharacter', $hero->id)
-            ->assertSee('+75 🪙 ajoutées à votre solde');
+            ->assertSee('+75 pièces ajoutées à votre solde');
 
         $user->refresh();
         $this->assertEquals(175, $user->coins);

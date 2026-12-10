@@ -119,21 +119,21 @@
         {{-- Halo d'ambiance --}}
         <div class="absolute w-32 h-32 rounded-full blur-3xl {{ $glowColor }} pointer-events-none"></div>
 
-        {{-- Piédestal d'avatar avec emojis --}}
+        {{-- Piédestal d'avatar avec les glyphes du Codex --}}
         <div class="relative w-24 h-24 rounded-2xl bg-gradient-to-b from-slate-800/80 to-slate-900/90 border border-slate-700/80 shadow-2xl flex items-center justify-center p-3 my-auto">
             {{-- Avatar Race --}}
-            <span class="text-5xl filter drop-shadow-[0_8px_16px_rgba(0,0,0,0.8)]">
-                {{ $raceData['icon'] ?? '👤' }}
+            <span class="w-14 h-14 text-slate-200">
+                {!! app(\App\Support\CodexIconRegistry::class)->renderInlineIcon('races', (string) $raceId, 'w-full h-full', $raceData['name'] ?? null) !!}
             </span>
 
             {{-- Arme (coin bas droite) --}}
             <div class="absolute -bottom-2 -right-2 w-7 h-7 rounded-lg bg-slate-900 border border-slate-700 flex items-center justify-center text-xs shadow-lg" title="{{ $weaponData['name'] ?? 'Arme' }}">
-                {{ $weaponData['icon'] ?? '⚔️' }}
+                {!! app(\App\Support\CodexIconRegistry::class)->renderInlineIcon('weapons', (string) $weaponId, 'w-4 h-4 text-slate-300', $weaponData['name'] ?? null) !!}
             </div>
 
             {{-- Pouvoir (coin haut gauche) --}}
-            <div class="absolute -top-2 -left-2 w-7 h-7 rounded-lg bg-slate-900 border border-slate-700 flex items-center justify-center text-xs shadow-lg animate-pulse" title="{{ $powerData['name'] ?? 'Pouvoir' }}">
-                {{ $powerData['icon'] ?? '🔮' }}
+            <div class="absolute -top-2 -left-2 w-7 h-7 rounded-lg bg-slate-900 border border-slate-700 flex items-center justify-center text-xs shadow-lg" title="{{ $powerData['name'] ?? 'Pouvoir' }}">
+                {!! app(\App\Support\CodexIconRegistry::class)->renderInlineIcon('powers', (string) $powerId, 'w-4 h-4 text-slate-300', $powerData['name'] ?? null) !!}
             </div>
         </div>
 

@@ -474,7 +474,7 @@ final readonly class WelcomePagePresenter
                     'class' => 'codex-log-end',
                     'turn' => 'Tour 5',
                     'badge' => 'Victoire',
-                    'text' => 'Vaelor Cendre-Givre triomphe par K.O. · +18 Élo · +65 🪙 · +60 XP.',
+                    'text' => 'Vaelor Cendre-Givre triomphe par K.O. · +18 Élo · +65 pièces · +60 XP.',
                 ],
             ],
             'leagues' => $leagues,
@@ -530,7 +530,7 @@ final readonly class WelcomePagePresenter
                 'name' => (string) $syn['name'],
                 'description' => (string) $syn['description'],
                 'is_unstable' => $isUnstable,
-                'stamp' => $isUnstable ? 'Instable ⚡' : 'Accord ✦',
+                'stamp' => $isUnstable ? 'Instable' : 'Accord ✦',
                 'formula' => $formula,
             ];
         }
