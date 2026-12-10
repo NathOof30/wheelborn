@@ -14,6 +14,7 @@ class SynergyData
                 'icon' => '🔥😈',
                 'description' => '+18% Dégâts globaux et la Brûlure inflige 50% de dégâts supplémentaires.',
                 'is_unstable' => false,
+                'requires' => ['race' => ['demon'], 'power' => ['fire']],
                 'check' => fn ($r, $w, $p) => $r === 'demon' && $p === 'fire',
                 'effects' => ['damage_multiplier' => 1.18, 'burn_damage_boost' => 1.5],
             ],
@@ -24,6 +25,7 @@ class SynergyData
                 'icon' => '🏹🧝',
                 'description' => '+16 Vitesse et +20% de chances de coup critique.',
                 'is_unstable' => false,
+                'requires' => ['race' => ['elf'], 'weapon' => ['bow']],
                 'check' => fn ($r, $w, $p) => $r === 'elf' && $w === 'bow',
                 'effects' => ['speed_bonus' => 16, 'crit_chance_bonus' => 0.20],
             ],
@@ -34,6 +36,7 @@ class SynergyData
                 'icon' => '⚡🤖',
                 'description' => '+15 Défense et immunité aux débuffs de foudre. Chaque coup électrique recharge 6 PV.',
                 'is_unstable' => false,
+                'requires' => ['race' => ['robot'], 'power' => ['lightning']],
                 'check' => fn ($r, $w, $p) => $r === 'robot' && $p === 'lightning',
                 'effects' => ['defense_bonus' => 15, 'lightning_heal' => 6],
             ],
@@ -44,6 +47,7 @@ class SynergyData
                 'icon' => '💖🧛',
                 'description' => 'Régénération passive doublée (+12 PV/tour) et vol de vie accru à 25%.',
                 'is_unstable' => false,
+                'requires' => ['race' => ['vampire'], 'power' => ['regeneration']],
                 'check' => fn ($r, $w, $p) => $r === 'vampire' && $p === 'regeneration',
                 'effects' => ['regen_bonus' => 12, 'lifesteal_bonus' => 0.13],
             ],
@@ -54,6 +58,7 @@ class SynergyData
                 'icon' => '🔨🗿',
                 'description' => '+25 Force d\'écrasement et 40% de chance d\'étourdir l\'adversaire.',
                 'is_unstable' => false,
+                'requires' => ['race' => ['golem'], 'weapon' => ['hammer']],
                 'check' => fn ($r, $w, $p) => $r === 'golem' && $w === 'hammer',
                 'effects' => ['strength_bonus' => 25, 'stun_chance_bonus' => 0.15],
             ],
@@ -64,6 +69,7 @@ class SynergyData
                 'icon' => '📖✨',
                 'description' => '+25% sur tous les effets magiques et dégâts élémentaires.',
                 'is_unstable' => false,
+                'requires' => ['weapon' => ['grimoire'], 'power' => ['fire', 'ice', 'lightning', 'poison']],
                 'check' => fn ($r, $w, $p) => $w === 'grimoire' && in_array($p, ['fire', 'ice', 'lightning', 'poison']),
                 'effects' => ['spell_damage_multiplier' => 1.25, 'dot_duration_bonus' => 1],
             ],
@@ -74,6 +80,7 @@ class SynergyData
                 'icon' => '⚔️👤',
                 'description' => '+12 Force, +12 Défense et parade réduisant de 20% les dégâts reçus.',
                 'is_unstable' => false,
+                'requires' => ['race' => ['human'], 'weapon' => ['sword']],
                 'check' => fn ($r, $w, $p) => $r === 'human' && $w === 'sword',
                 'effects' => ['strength_bonus' => 12, 'defense_bonus' => 12, 'damage_reduction' => 0.10],
             ],
@@ -84,6 +91,7 @@ class SynergyData
                 'icon' => '🌀👽',
                 'description' => '+30% esquive globale. Réplique immédiatement avec une contre-attaque en cas d\'esquive.',
                 'is_unstable' => false,
+                'requires' => ['race' => ['alien'], 'power' => ['teleportation']],
                 'check' => fn ($r, $w, $p) => $r === 'alien' && $p === 'teleportation',
                 'effects' => ['dodge_bonus' => 0.30, 'counter_on_dodge' => true],
             ],
@@ -94,6 +102,7 @@ class SynergyData
                 'icon' => '🗡️👁️‍🗨️',
                 'description' => 'Premier coup critique garanti à x2.2 de dégâts. Vitesse accrue de +12.',
                 'is_unstable' => false,
+                'requires' => ['weapon' => ['dagger'], 'power' => ['invisibility']],
                 'check' => fn ($r, $w, $p) => $w === 'dagger' && $p === 'invisibility',
                 'effects' => ['speed_bonus' => 12, 'first_crit_multiplier' => 2.2],
             ],
@@ -104,6 +113,7 @@ class SynergyData
                 'icon' => '🪄💖',
                 'description' => 'Confère un bouclier de 25 PV en début de combat et +8 PV soignés par tour.',
                 'is_unstable' => false,
+                'requires' => ['weapon' => ['staff'], 'power' => ['regeneration']],
                 'check' => fn ($r, $w, $p) => $w === 'staff' && $p === 'regeneration',
                 'effects' => ['shield_hp' => 25, 'regen_bonus' => 8],
             ],
@@ -114,6 +124,7 @@ class SynergyData
                 'icon' => '🔫⚡',
                 'description' => '40% de chance de critique électrique infligeant des secousses paralysantes.',
                 'is_unstable' => false,
+                'requires' => ['weapon' => ['gun'], 'power' => ['lightning']],
                 'check' => fn ($r, $w, $p) => $w === 'gun' && $p === 'lightning',
                 'effects' => ['crit_chance_bonus' => 0.25, 'crit_multiplier' => 2.0],
             ],
@@ -124,6 +135,7 @@ class SynergyData
                 'icon' => '🔱🌌',
                 'description' => 'La lance cloue la cible au sol. L\'adversaire ne peut jamais esquiver et subit +15% dégâts.',
                 'is_unstable' => false,
+                'requires' => ['weapon' => ['spear'], 'power' => ['gravity']],
                 'check' => fn ($r, $w, $p) => $w === 'spear' && $p === 'gravity',
                 'effects' => ['pierce_dodge' => true, 'damage_multiplier' => 1.15],
             ],
@@ -136,6 +148,7 @@ class SynergyData
                 'icon' => '❄️😈💥',
                 'description' => 'INSTABLE : Choc thermique imprévisible ! Dégâts oscillant entre 50% et 220%, inflige Brûlure ET Gel.',
                 'is_unstable' => true,
+                'requires' => ['race' => ['demon'], 'power' => ['ice']],
                 'check' => fn ($r, $w, $p) => $r === 'demon' && $p === 'ice',
                 'effects' => ['unstable_volatility' => true, 'applies_both_burn_and_freeze' => true],
             ],
@@ -146,6 +159,7 @@ class SynergyData
                 'icon' => '🧪🤖☣️',
                 'description' => 'INSTABLE : Liquide de refroidissement toxique. Réduit la défense ennemie de 30%, mais subit 4 dégâts/tour.',
                 'is_unstable' => true,
+                'requires' => ['race' => ['robot'], 'power' => ['poison']],
                 'check' => fn ($r, $w, $p) => $r === 'robot' && $p === 'poison',
                 'effects' => ['acid_poison' => true, 'self_corrosion_damage' => 4],
             ],
@@ -156,6 +170,7 @@ class SynergyData
                 'icon' => '🌀🗿☄️',
                 'description' => 'INSTABLE : Colosse de 10 tonnes téléporté ! 20% esquive, puis s\'écrase avec 30 dégâts bonus massifs.',
                 'is_unstable' => true,
+                'requires' => ['race' => ['golem'], 'power' => ['teleportation']],
                 'check' => fn ($r, $w, $p) => $r === 'golem' && $p === 'teleportation',
                 'effects' => ['heavy_crush_dodge_bonus' => 0.20, 'crush_bonus_damage' => 30],
             ],
@@ -166,10 +181,21 @@ class SynergyData
                 'icon' => '🌌☣️🌀',
                 'description' => 'INSTABLE : Anomalie gravitationnelle. Stats modifiées aléatoirement à chaque tour (-10 à +25 force/vitesse).',
                 'is_unstable' => true,
+                'requires' => ['race' => ['mutant'], 'power' => ['gravity']],
                 'check' => fn ($r, $w, $p) => $r === 'mutant' && $p === 'gravity',
                 'effects' => ['chaos_shifting' => true],
             ],
         ];
+    }
+
+    /** Synergies affichables (sans la règle de détection), pour le Codex. */
+    public static function catalog(): array
+    {
+        return array_map(function (array $synergy): array {
+            unset($synergy['check']);
+
+            return $synergy;
+        }, self::all());
     }
 
     public static function detect(string $raceId, string $weaponId, string $powerId): array
@@ -179,7 +205,7 @@ class SynergyData
         foreach (self::all() as $synergy) {
             if (($synergy['check'])($raceId, $weaponId, $powerId)) {
                 $copy = $synergy;
-                unset($copy['check']);
+                unset($copy['check'], $copy['requires']);
                 $active[] = $copy;
             }
         }

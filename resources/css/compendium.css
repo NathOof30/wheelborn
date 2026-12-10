@@ -1,0 +1,336 @@
+/* =========================================================================
+   T5.4 : Le Codex (compendium des races, armes, pouvoirs et synergies)
+   Mise en page « copiste » de la fiche DA : sceaux à l'encre, filets pointillés Label ..... Valeur.
+   ========================================================================= */
+
+.compendium-preamble {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 300px);
+    gap: 20px 40px;
+    align-items: end;
+}
+
+@media (max-width: 767px) {
+    .compendium-preamble {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* --- Registre copiste : Label ........ Valeur --- */
+.compendium-ledger {
+    margin: 0;
+    display: grid;
+    gap: 3px;
+    font-family: var(--font-body);
+    font-size: 0.97rem;
+}
+
+.compendium-ledger-row {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+}
+
+.compendium-ledger-row dt {
+    display: flex;
+    align-items: baseline;
+    flex: 1 1 auto;
+    min-width: 0;
+    color: var(--ink-sepia);
+}
+
+.compendium-ledger-row dt::after {
+    content: '';
+    flex: 1 1 auto;
+    min-width: 14px;
+    margin: 0 2px 0 8px;
+    border-bottom: 1.5px dotted rgba(110, 79, 14, 0.5);
+    transform: translateY(-0.28em);
+}
+
+.compendium-ledger-row dd {
+    margin: 0;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+    font-variant-numeric: lining-nums tabular-nums;
+}
+
+.compendium-ledger-row dd.is-up {
+    color: var(--forest);
+}
+
+.compendium-ledger-row dd.is-down {
+    color: var(--wax);
+}
+
+.compendium-ledger--tally {
+    font-size: 1.02rem;
+}
+
+.compendium-ledger--tally dd {
+    font-family: var(--font-display);
+}
+
+/* --- Fiche d'une race, d'une arme ou d'un pouvoir --- */
+.compendium-entry {
+    --pigment: var(--ink);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 18px 18px 14px;
+}
+
+.compendium-entry-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+/* Sceau tracé à l'encre : double cercle, l'icône au centre */
+.compendium-seal {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    color: var(--pigment);
+    background: radial-gradient(circle, var(--vellum-bright) 0 58%, rgba(220, 206, 169, 0.55) 100%);
+    border: 1.5px solid currentColor;
+    box-shadow:
+        inset 0 0 0 3px var(--vellum-light),
+        inset 0 0 0 4px rgba(110, 79, 14, 0.35);
+}
+
+.compendium-seal-icon {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+}
+
+.compendium-tier {
+    margin: 0 0 1px;
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--pigment);
+}
+
+.compendium-entry .compendium-ledger {
+    padding-top: 10px;
+    border-top: 1px solid rgba(126, 95, 26, 0.25);
+}
+
+.compendium-entry-foot {
+    margin-top: auto;
+    padding-top: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 12px;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-style: italic;
+    color: var(--ink-muted);
+}
+
+/* Planche illustrée : le dessin posé sur un fond de vélin plus clair, comme une gravure collée dans le codex */
+.compendium-plate {
+    margin: 0;
+    display: grid;
+    place-items: center;
+    height: 150px;
+    border-radius: 6px;
+    border: 1px solid rgba(126, 95, 26, 0.28);
+    background:
+        radial-gradient(ellipse at 50% 58%, color-mix(in srgb, var(--pigment) 10%, var(--vellum-bright)) 0%, var(--vellum-light) 62%, rgba(220, 206, 169, 0.7) 100%);
+    box-shadow: inset 0 0 0 3px rgba(251, 246, 234, 0.7), inset 0 -10px 18px rgba(110, 79, 14, 0.08);
+    overflow: hidden;
+}
+
+.compendium-plate img {
+    width: auto;
+    max-width: 88%;
+    object-fit: contain;
+    filter: drop-shadow(0 4px 3px rgba(42, 26, 8, 0.2));
+}
+
+.compendium-plate--races {
+    height: 196px;
+}
+
+.compendium-plate--races img {
+    height: 176px;
+}
+
+.compendium-plate--weapons img {
+    height: 118px;
+}
+
+.compendium-plate--powers {
+    border-color: rgba(42, 29, 17, 0.55);
+    background:
+        radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--pigment) 55%, #6B4A2A) 0%, color-mix(in srgb, var(--pigment) 30%, #3A2A1A) 55%, #2A1D11 100%);
+    box-shadow: inset 0 0 0 3px rgba(223, 192, 110, 0.18), inset 0 0 24px rgba(0, 0, 0, 0.35);
+}
+
+.compendium-plate--powers img {
+    height: 92px;
+    filter: drop-shadow(0 0 10px rgba(255, 240, 200, 0.18));
+}
+
+/* Le contour fantôme de l'Invisibilité est tracé en noir : on l'éclaircit pour qu'il reste visible sur l'encre */
+.compendium-plate--powers img[src*="invisibility"] {
+    filter: invert(0.88) drop-shadow(0 0 8px rgba(255, 240, 200, 0.25));
+}
+
+/* Jamais invoqué : la gravure et le sceau restent esquissés, la fiche reste lisible */
+.compendium-entry.is-unseen .compendium-plate img {
+    filter: grayscale(0.9) sepia(0.25);
+    opacity: 0.62;
+}
+
+.compendium-entry.is-unseen .compendium-plate--powers img[src*="invisibility"] {
+    filter: invert(0.88) grayscale(0.9);
+}
+
+.compendium-entry.is-unseen .compendium-seal {
+    border-style: dashed;
+    opacity: 0.6;
+}
+
+/* --- Synergies --- */
+.compendium-group-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 16px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(110, 79, 14, 0.3);
+}
+
+.compendium-recipe {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 10px;
+    padding: 16px 18px;
+}
+
+.compendium-formula {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding-right: 104px;
+}
+
+.compendium-formula-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.compendium-formula-join {
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--gold-dark);
+}
+
+.compendium-formula-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.compendium-formula-or {
+    font-family: var(--font-body);
+    font-style: italic;
+    font-size: 0.88rem;
+    color: var(--ink-muted);
+}
+
+.compendium-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px 3px 5px;
+    border-radius: 999px;
+    background: rgba(220, 206, 169, 0.45);
+    border: 1px solid rgba(126, 95, 26, 0.3);
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+}
+
+.compendium-chip-icon {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+    color: var(--ink-sepia);
+}
+
+.compendium-recipe-body {
+    display: grid;
+    gap: 3px;
+}
+
+/* Tampon d'état, apposé dans le coin comme sur un registre */
+.compendium-stamp {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    padding: 3px 9px;
+    border: 2px solid currentColor;
+    border-radius: 4px;
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    transform: rotate(-4deg);
+}
+
+.compendium-recipe.is-found .compendium-stamp {
+    color: var(--forest);
+    background: rgba(36, 87, 58, 0.08);
+}
+
+.compendium-recipe.is-mystery .compendium-stamp {
+    color: var(--ink-muted);
+    border-style: dashed;
+    opacity: 0.85;
+}
+
+/* Instabilités : encre rouge cire sur tout le cadre */
+.compendium-recipe.is-unstable {
+    border-color: rgba(138, 26, 20, 0.55);
+    background-image:
+        var(--noise-paper),
+        linear-gradient(180deg, rgba(251, 241, 232, 0.96), rgba(236, 216, 196, 0.9));
+    box-shadow:
+        inset 0 0 0 3px transparent,
+        inset 0 0 0 4px rgba(138, 26, 20, 0.16),
+        0 6px 18px rgba(42, 26, 8, 0.1);
+}
+
+.compendium-recipe.is-unstable .compendium-formula-join {
+    color: var(--wax);
+}
+
+.compendium-recipe.is-unstable.is-found .compendium-stamp {
+    color: var(--wax);
+    background: rgba(138, 26, 20, 0.07);
+}
+
+@media (max-width: 479px) {
+    .compendium-formula {
+        padding-right: 0;
+        padding-top: 30px;
+    }
+}

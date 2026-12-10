@@ -244,7 +244,7 @@ body.codex-body ::-webkit-scrollbar-thumb:hover {
     justify-content: center;
 }
 
-@media (max-width: 1023px) {
+@media (max-width: 1279px) {
     .codex-navbar-inner {
         padding: 0 12px;
         gap: 6px;
