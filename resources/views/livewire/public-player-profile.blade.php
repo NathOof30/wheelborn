@@ -40,7 +40,7 @@
                     </div>
 
                     <p class="font-body text-xs italic text-ink-muted">
-                        Combattant WheelBorn depuis le {{ $user->created_at?->format('d/m/Y') ?? "l'Origine" }}
+                        Combattant Wheelborn depuis le {{ $user->created_at?->format('d/m/Y') ?? "l'Origine" }}
                     </p>
                 </div>
             </div>

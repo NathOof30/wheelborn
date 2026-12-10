@@ -6,6 +6,7 @@
     'favoriteMethod' => 'toggleFavorite',
     'lockMethod' => 'toggleLock',
     'folioKey' => null,
+    'eager' => false,
 ])
 
 @php
@@ -123,12 +124,12 @@
                 @if ($folio['has_portrait'] && ! empty($folio['layers']['race']))
                     <div class="codex-doll {{ $folio['layers']['is_pale_aura'] ? 'is-contrast-halo' : '' }}" style="--halo-pigment: {{ $folio['power_pigment_soft'] }};">
                         <div class="codex-doll-halo"></div>
-                        <img class="codex-doll-layer codex-doll-layer--race" src="{{ $folio['layers']['race'] }}" alt="{{ $folio['race_name'] }}" loading="lazy">
+                        <img class="codex-doll-layer codex-doll-layer--race" src="{{ $folio['layers']['race'] }}" alt="{{ $folio['race_name'] }}" loading="{{ $eager ? 'eager' : 'lazy' }}"@if ($eager) fetchpriority="high"@endif>
                         @if (! empty($folio['layers']['weapon']))
-                            <img class="codex-doll-layer codex-doll-layer--weapon" src="{{ $folio['layers']['weapon'] }}" alt="{{ $folio['weapon_name'] }}" loading="lazy">
+                            <img class="codex-doll-layer codex-doll-layer--weapon" src="{{ $folio['layers']['weapon'] }}" alt="{{ $folio['weapon_name'] }}" loading="{{ $eager ? 'eager' : 'lazy' }}"@if ($eager) fetchpriority="high"@endif>
                         @endif
                         @if (! empty($folio['layers']['aura']))
-                            <img class="codex-doll-layer codex-doll-layer--aura {{ $folio['layers']['is_pale_aura'] ? 'is-pale-aura' : '' }} {{ $isTeleportAura ? 'is-teleport-aura' : '' }}" src="{{ $folio['layers']['aura'] }}" alt="Aura {{ $folio['power_name'] }}" loading="lazy">
+                            <img class="codex-doll-layer codex-doll-layer--aura {{ $folio['layers']['is_pale_aura'] ? 'is-pale-aura' : '' }} {{ $isTeleportAura ? 'is-teleport-aura' : '' }}" src="{{ $folio['layers']['aura'] }}" alt="Aura {{ $folio['power_name'] }}" loading="{{ $eager ? 'eager' : 'lazy' }}"@if ($eager) fetchpriority="high"@endif>
                         @endif
                     </div>
                 @else

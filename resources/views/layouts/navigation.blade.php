@@ -1,14 +1,7 @@
 <header x-data="{ open: false }" class="codex-navbar" role="banner">
     <div class="codex-navbar-inner flex-wrap xl:flex-nowrap py-2 xl:py-0">
         {{-- Marque --}}
-        <a href="{{ route('dashboard') }}" class="codex-brand" aria-label="Wheelborn — Tirage">
-            <svg class="codex-brand-crest" viewBox="0 0 36 36" aria-hidden="true">
-                <circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" stroke-width="2"/>
-                <circle cx="18" cy="18" r="5" fill="none" stroke="currentColor" stroke-width="1.8"/>
-                <path d="M18 3 V13 M18 23 V33 M3 18 H13 M23 18 H33 M7.4 7.4 L14.5 14.5 M21.5 21.5 L28.6 28.6 M28.6 7.4 L21.5 14.5 M14.5 21.5 L7.4 28.6" stroke="currentColor" stroke-width="1.6"/>
-            </svg>
-            <span class="codex-brand-name">Wheelborn</span>
-        </a>
+        <x-codex-brand :href="route('dashboard')" ariaLabel="Wheelborn — Tirage" />
 
         {{-- Navigation Desktop (5 chapitres officiels) --}}
         <nav class="codex-nav hidden md:flex" aria-label="Navigation principale">
