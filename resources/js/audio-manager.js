@@ -18,7 +18,9 @@ const MAX_VOICES = 4;
 const FORMATS = ['ogg'];
 
 /**
- * files : variantes tirées au hasard (évite la répétition), volume : relatif au volume général,
+ * files : variantes tirées au hasard (évite la répétition). Sans extension, le fichier est cherché en OGG ;
+ * les sons de combat, synthétisés pour le jeu, sont des WAV et portent leur extension.
+ * volume : relatif au volume général,
  * gap : délai minimal entre deux lectures, detune : variation aléatoire de hauteur (± fraction de vitesse).
  */
 const SOUNDS = {
@@ -28,10 +30,10 @@ const SOUNDS = {
     'reveal-rare': { files: ['reveal-rare'], volume: 0.75 },
     'reveal-epic': { files: ['reveal-epic'], volume: 0.8 },
     'reveal-legendary': { files: ['reveal-legendary'], volume: 0.9 },
-    'sword-hit': { files: ['sword-hit-1', 'sword-hit-2', 'sword-hit-3'], volume: 0.7, gap: 60, detune: 0.06 },
-    'sword-crit': { files: ['sword-crit'], volume: 0.9, gap: 60, detune: 0.04 },
-    dodge: { files: ['dodge'], volume: 0.6, gap: 60, detune: 0.08 },
-    ko: { files: ['ko'], volume: 0.9 },
+    'sword-hit': { files: ['sword-hit-1.wav', 'sword-hit-2.wav', 'sword-hit-3.wav'], volume: 0.7, gap: 60, detune: 0.06 },
+    'sword-crit': { files: ['sword-crit.wav'], volume: 0.85, gap: 60, detune: 0.04 },
+    dodge: { files: ['dodge.wav'], volume: 0.6, gap: 60, detune: 0.08 },
+    ko: { files: ['ko.wav'], volume: 0.85 },
     'coin-drop': { files: ['coin-drop-1', 'coin-drop-2'], volume: 0.8, gap: 80, detune: 0.05 },
     'ui-toggle': { files: ['ui-toggle'], volume: 0.6 },
 };
@@ -141,7 +143,7 @@ class AudioManager {
         Object.values(SOUNDS).forEach(({ files }) => files.forEach((file) => this.load(file)));
     }
 
-    /** Décode un fichier une seule fois (OGG). Résout null si le format n'est pas lisible. */
+    /** Décode un fichier une seule fois. Résout null s'il est absent ou illisible. */
     load(file) {
         if (!this.buffers.has(file)) {
             this.buffers.set(file, this.decodeFirstReadable(file));
@@ -151,9 +153,13 @@ class AudioManager {
     }
 
     async decodeFirstReadable(file) {
-        for (const format of FORMATS) {
+        const urls = /\.\w+$/.test(file)
+            ? [`${this.baseUrl}/${file}`]
+            : FORMATS.map((format) => `${this.baseUrl}/${file}.${format}`);
+
+        for (const url of urls) {
             try {
-                const response = await fetch(`${this.baseUrl}/${file}.${format}`);
+                const response = await fetch(url);
                 if (!response.ok) continue;
 
                 const data = await response.arrayBuffer();

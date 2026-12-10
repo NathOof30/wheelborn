@@ -38,7 +38,7 @@ class CharacterWheel extends Component
     public int $spinCharges = 3;
 
     #[Locked]
-    public int $maxCharges = 3;
+    public int $maxCharges = 10;
 
     #[Locked]
     public int $pityCounter = 0;
@@ -174,7 +174,7 @@ class CharacterWheel extends Component
         }
 
         $this->spinCharges = (int) $user->spin_charges;
-        $this->maxCharges = $this->isAdmin ? 999 : 3;
+        $this->maxCharges = $this->isAdmin ? 999 : (int) GameConfig::spinEnergy()['max'];
         $this->pityMax = GameConfig::pityThreshold();
         $this->pityCounter = (int) $user->pity_counter;
         $this->coins = (int) $user->coins;

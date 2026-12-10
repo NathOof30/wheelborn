@@ -166,25 +166,20 @@
         <div class="volvelle-column">
             <script type="application/json" x-ref="bootConfig" wire:ignore>@json($volvelleBootConfig)</script>
 
-            <section class="volvelle-status-panel codex-panel w-full p-3 space-y-2" aria-label="La Roue du Destin">
-                <h1 class="sr-only">La Roue du Destin</h1>
-
-                {{-- Charges + Chrono Live --}}
-                <div class="codex-well px-3 py-1.5 flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <span class="font-display text-[11px] font-bold uppercase tracking-wider text-ink-sepia">Charges :</span>
-                        @if ($isAdmin)
-                            <span class="font-display font-bold text-xs text-brass-dark tabular-nums">∞ Illimité</span>
-                        @else
-                            <div class="flex items-center gap-0.5" aria-label="{{ $spinCharges }} sur {{ $maxCharges }} charges">
-                                @for ($i = 1; $i <= $maxCharges; $i++)
-                                    <svg class="w-3.5 h-3.5 {{ $i <= $spinCharges ? 'text-wax' : 'text-ink-muted/30' }}" viewBox="0 0 18 22" aria-hidden="true">
-                                        <path d="M9 1.5 C9 1.5 2.5 10 2.5 14.2 C2.5 17.8 5.4 20.5 9 20.5 C12.6 20.5 15.5 17.8 15.5 14.2 C15.5 10 9 1.5 9 1.5 Z" fill="currentColor"/>
-                                    </svg>
-                                @endfor
-                                <span class="font-display text-xs font-bold text-ink tabular-nums ml-1">({{ $spinCharges }}/{{ $maxCharges }})</span>
-                            </div>
-                        @endif
+        <div class="flex flex-wrap items-center gap-3">
+            {{-- Charges + Chrono Live --}}
+            <div class="codex-well px-3.5 py-2 flex items-center gap-2.5">
+                <span class="font-display text-xs font-bold uppercase tracking-wider text-ink-sepia">Charges :</span>
+                @if ($isAdmin)
+                    <span class="font-display font-bold text-sm text-brass-dark tabular-nums">∞ Illimité</span>
+                @else
+                    <div class="flex items-center gap-0.5" aria-label="{{ $spinCharges }} sur {{ $maxCharges }} charges">
+                        @for ($i = 1; $i <= $maxCharges; $i++)
+                            <svg class="w-3.5 h-3.5 {{ $i <= $spinCharges ? 'text-wax' : 'text-ink-muted/30' }}" viewBox="0 0 18 22" aria-hidden="true">
+                                <path d="M9 1.5 C9 1.5 2.5 10 2.5 14.2 C2.5 17.8 5.4 20.5 9 20.5 C12.6 20.5 15.5 17.8 15.5 14.2 C15.5 10 9 1.5 9 1.5 Z" fill="currentColor"/>
+                            </svg>
+                        @endfor
+                        <span class="font-display text-xs font-bold text-ink tabular-nums ml-1">({{ $spinCharges }}/{{ $maxCharges }})</span>
                     </div>
 
                     @if (! $isAdmin && $spinCharges < $maxCharges)

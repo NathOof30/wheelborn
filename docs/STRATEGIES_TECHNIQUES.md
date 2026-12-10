@@ -15,7 +15,7 @@ Tu décris en fait **deux modes de combat distincts**, ce qui est une excellente
 | Aspect | Détail |
 |:---|:---|
 | **Concept** | Le joueur sélectionne **1 carte** de sa collection et affronte une carte aléatoire d'un autre joueur |
-| **Coût** | 1 Ticket de combat (5 max, recharge 1/5min) |
+| **Coût** | 1 Ticket de combat (7 max, recharge 1/5min) |
 | **Matchmaking** | Basé sur le **Power Score** de la carte choisie (±15% de marge) |
 | **Résultat** | Instantané (calcul serveur via `BattleEngineService`) |
 | **Récompenses** | Pièces d'Or + XP (pas d'Élo ici, c'est casual) |

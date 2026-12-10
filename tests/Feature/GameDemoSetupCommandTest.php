@@ -24,7 +24,7 @@ class GameDemoSetupCommandTest extends TestCase
         $this->assertSame(950, $bronze->elo);
         $this->assertSame(League::Bronze, $bronze->getLeague());
         $this->assertSame(250, $bronze->coins);
-        $this->assertSame(3, $bronze->spin_charges);
+        $this->assertSame(10, $bronze->spin_charges);
         $this->assertSame([Rarity::Common, Rarity::Common], $bronze->characters->pluck('rarity')->all());
 
         $silver = User::where('email', 'argent@wheelborn.test')->firstOrFail();

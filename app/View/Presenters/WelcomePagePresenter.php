@@ -567,7 +567,7 @@ final readonly class WelcomePagePresenter
                 'numeral' => 'I',
                 'title' => 'Invoquer',
                 'summary' => 'Faites tourner les 3 anneaux de la Volvelle. Un Super Spin 10/10 garantit Rare, Épique ou Légendaire.',
-                'detail' => '3 charges offertes · +1 / 4 min',
+                'detail' => $this->spinEnergyDetail(),
             ],
             [
                 'numeral' => 'II',
@@ -594,5 +594,14 @@ final readonly class WelcomePagePresenter
             'races' => $races,
             'acts' => $acts,
         ];
+    }
+
+    /** « 10 charges offertes · +1 / 2 min », lu dans la config pour ne jamais se désynchroniser du jeu. */
+    private function spinEnergyDetail(): string
+    {
+        $energy = GameConfig::spinEnergy();
+        $minutes = intdiv((int) $energy['regen_interval_seconds'], 60);
+
+        return "{$energy['starter_charges']} charges offertes · +1 / {$minutes} min";
     }
 }

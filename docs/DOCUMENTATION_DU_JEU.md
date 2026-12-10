@@ -44,10 +44,10 @@
 ### 1.1. Philosophie du Projet
 **WHEELBORN** est calibré pour des **micro-sessions intenses et gratifiantes de 5 à 10 minutes** :
 - **L'excitation de la génération aléatoire** : Le tirage des rouleaux (Race, Arme, Pouvoir) est le cœur battant du jeu, conçu pour susciter une curiosité permanente sur les synergies et les statistiques.
-- **Régulation naturelle et envie de revenir** : Un stock rapide de 3 invocations se rechargeant en quelques minutes (1 charge / 4 min) évite le clic compulsif infini et maximise le plaisir de chaque session.
+- **Régulation naturelle et envie de revenir** : Un stock de 10 invocations se rechargeant vite (1 charge / 2 min), le jeu n'ayant aucune boutique payante évite le clic compulsif infini et maximise le plaisir de chaque session.
 - **Jauge de Chance (Pity System 10/10)** : Chaque 10ème tirage garantit un *Super Spin* d'élite, remplaçant avantageusement l'ancien spin quotidien par un objectif continu et mesurable.
 - **Économie circulaire fermée** : Tout personnage indésirable est recyclé en Pièces d'Or 🪙. Ces pièces sont ensuite réinvesties dans l'**Atelier** pour débloquer des améliorations permanentes.
-- **Compétition équilibrée** : Des tickets d'arène (5 max, 1 / 5 min) canalisent le farm, et un classement officiel fondé sur la formule **Élo FIDE** répartit les joueurs en 5 Ligues de prestige.
+- **Compétition équilibrée** : Des tickets d'arène (7 max, 1 / 5 min) canalisent le farm, et un classement officiel fondé sur la formule **Élo FIDE** répartit les joueurs en 5 Ligues de prestige.
 
 ### 1.2. Rôle du Prototype Actuel
 Ce projet en JavaScript natif (avec Vite) sert de **bac à sable fonctionnel**. Son rôle est de valider mathématiquement et ludiquement :
@@ -66,7 +66,7 @@ Une fois validé et ajusté, l'ensemble des règles sera migré vers une applica
 
 ```mermaid
 graph TD
-    A[🎟️ Invocations Rapides : 3 max, 1 recharge / 4 min] --> B[🎰 Lancement des Roues : Race, Arme, Pouvoir]
+    A[🎟️ Invocations Rapides : 10 max, 1 recharge / 2 min] --> B[🎰 Lancement des Roues : Race, Arme, Pouvoir]
     B --> C[✨ Révélation, Synergies & Progression Jauge de Chance]
     C -->|Tirages 1 à 9| D{⚖️ Décision du Joueur}
     C -->|10ème Tirage| P[🌟 SUPER SPIN : 0% Commun, Rareté & Pouvoir Boostés]
@@ -208,7 +208,7 @@ Le jeu intègre **16 synergies uniques** qui récompensent les associations coh�
 ### 2.6. Régulation des Invocations, Jauge de Chance (10/10) & Recyclage
 
 Pour rythmer l'expérience en sessions courtes (5 à 10 minutes) sans frustration :
-1. **Invocations Rapides (Micro-sessions) :** Réserve limitée à **3 charges maximum**. Une charge se régénère automatiquement toutes les **4 minutes** (240 secondes).
+1. **Invocations Rapides (Micro-sessions) :** Réserve limitée à **10 charges maximum**. Une charge se régénère automatiquement toutes les **2 minutes** (120 secondes).
 2. **Jauge de Chance (Pity System 10/10) :**
    - Chaque tirage standard ($< 10$) génère une carte standard puis ajoute $+1$ à la jauge ($0 \to 10$).
    - Lorsque la jauge atteint **10/10**, le bouton s'illumine en or (`🌟 LANCER LE SUPER SPIN`).
@@ -253,7 +253,7 @@ $$\text{Dégâts Bruts} = \max\Big(5,\ (0.75 \times \text{Force}_{\text{attaquan
 ### 2.8. Tickets d'Arène, Matchmaking & Formule ÉLO FIDE
 
 #### A. Tickets d'Arène (Régulation anti-farm)
-- Stock limité à **5 tickets maximum**.
+- Stock limité à **7 tickets maximum**.
 - Recharge automatique de **1 ticket toutes les 5 minutes** (300 secondes).
 - Cela canalise les sessions et pousse le joueur à alterner entre invocations, tri de cartes et duels.
 
@@ -502,7 +502,7 @@ CREATE TABLE users (
     level INT DEFAULT 1,
     spin_charges INT DEFAULT 3,
     last_spin_regen_at TIMESTAMP NULL,
-    arena_tickets INT DEFAULT 5,
+    arena_tickets INT DEFAULT 7,
     last_ticket_regen_at TIMESTAMP NULL,
     workshop_upgrades JSON NULL,
     created_at TIMESTAMP,
@@ -588,16 +588,16 @@ Pour conserver la propreté du code, la logique ne résidera pas dans les contr�
    - `recent(User $user): array` : 10 derniers combats (V/D/N, adversaire, delta d'Élo, date relative « il y a 5 min »).
    - `replayData(User $user, int $battleId): ?array` : journal (`turns_log`), cartes et bilan d'un combat du joueur, pour le revoir dans l'arène sans recalcul ni coût.
 8. `App\Services\EnergyManagerService` :
-   - `checkAndRegenSpins(User $user): void` (3 max, 1 / 4 min).
-   - `checkAndRegenTickets(User $user): void` (5 max, 1 / 5 min).
+   - `checkAndRegenSpins(User $user): void` (10 max, 1 / 2 min).
+   - `checkAndRegenTickets(User $user): void` (7 max, 1 / 5 min).
 
 ### 5.3. Découpage des Composants Livewire 3 + Alpine.js
 
 | Composant Livewire | Rôle Principal | Synergie avec Alpine.js |
 | :--- | :--- | :--- |
-| `Livewire\CharacterWheel` | Déclenche le spin, gère la jauge de chance (Pity 10/10) | Alpine anime les 3 rouleaux pendant 1.6s et gère le compte à rebours dynamique de recharge (4 min) |
+| `Livewire\CharacterWheel` | Déclenche le spin, gère la jauge de chance (Pity 10/10) | Alpine anime les 3 rouleaux pendant 1.6s et gère le compte à rebours dynamique de recharge (2 min) |
 | `Livewire\CollectionGrid` | Grille, filtres multi-critères, modale de recyclage | Modale instantanée avec confirmation de recyclage en pièces |
-| `Livewire\BattleArena` | Consomme 1 ticket (5 max), matchmaking par Élo | Défilement séquentiel des rounds avec barres de PV réactives |
+| `Livewire\BattleArena` | Consomme 1 ticket (7 max), matchmaking par Élo | Défilement séquentiel des rounds avec barres de PV réactives |
 | `Livewire\Workshop` | Boutique d'améliorations passives permanentes | Achat instantané et feedback visuel des paliers débloqués |
 | `Livewire\Leaderboard` | Classement compétitif par Ligues (Bronze $\to$ Maître) | Filtrage par ligue et positionnement de l'utilisateur |
 
@@ -627,7 +627,7 @@ Pour Tailwind, nous définissons une palette thématique inspirée du prototype 
 ## 6. Audit Critique & Pistes d'Amélioration Gameplay
 
 ### 6.1. Bilan des Améliorations de la V2
-- **Rétention ciblée (5-10 min) :** Les 3 invocations rapides et 5 tickets d'arène permettent de jouer une session complète, satisfaisante et sans temps mort.
+- **Rétention ciblée (5-10 min) :** Les 10 invocations rapides et 7 tickets d'arène permettent de jouer une session complète, satisfaisante et sans temps mort.
 - **La Jauge de Chance (10/10) :** Remplace avec succès le Daily : chaque tirage (même faible) rapproche le joueur d'un Super Spin garanti, créant une vraie motivation à vider ses charges.
 - **Économie Circulaire :** Le recyclage systématique élimine la frustration des tirages ratés et donne un objectif à long terme via l'Atelier.
 - **Compétition équitable :** L'Élo FIDE et les 5 ligues apportent une véritable identité e-sport et un ladder gratifiant.

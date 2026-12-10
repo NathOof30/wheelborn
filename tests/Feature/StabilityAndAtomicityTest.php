@@ -136,16 +136,16 @@ class StabilityAndAtomicityTest extends TestCase
     {
         $user = User::factory()->create([
             'arena_tickets' => 2,
-            'last_arena_regen_at' => now()->subMinutes(15),
+            'last_arena_regen_at' => now()->subMinutes(30),
             'is_admin' => false,
         ]);
 
         Livewire::actingAs($user)
             ->test(PlayerHud::class)
-            ->assertSet('arenaTickets', 5)
-            ->assertSet('maxTickets', 5);
+            ->assertSet('arenaTickets', 7)
+            ->assertSet('maxTickets', 7);
 
-        $this->assertSame(5, $user->fresh()->arena_tickets);
+        $this->assertSame(7, $user->fresh()->arena_tickets);
     }
 
     public function test_user_profile_excludes_pending_reveal_from_collection_counts(): void

@@ -4,6 +4,7 @@
         coins: {{ (int) $coins }},
         elo: {{ (int) $elo }},
         spinCharges: {{ (int) $spinCharges }},
+        maxSpinCharges: {{ (int) $maxSpinCharges }},
         arenaTickets: {{ (int) $arenaTickets }},
         maxTickets: {{ (int) $maxTickets }},
         leagueLabel: @js($leagueLabel),
@@ -93,7 +94,7 @@
         @if ($isAdmin)
             <span>∞</span>
         @else
-            <span x-text="spinCharges + '/3'">{{ $spinCharges }}/3</span>
+            <span x-text="spinCharges + '/' + maxSpinCharges">{{ $spinCharges }}/{{ $maxSpinCharges }}</span>
         @endif
     </div>
 

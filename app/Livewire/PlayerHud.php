@@ -22,10 +22,13 @@ class PlayerHud extends Component
     public int $spinCharges = 3;
 
     #[Locked]
-    public int $arenaTickets = 5;
+    public int $maxSpinCharges = 10;
 
     #[Locked]
-    public int $maxTickets = 5;
+    public int $arenaTickets = 7;
+
+    #[Locked]
+    public int $maxTickets = 7;
 
     #[Locked]
     public bool $isAdmin = false;
@@ -82,6 +85,7 @@ class PlayerHud extends Component
         $this->elo = $elo !== null ? (int) $elo : (int) $user->elo;
         $this->spinCharges = $spinCharges !== null ? (int) $spinCharges : (int) $user->spin_charges;
         $this->arenaTickets = $arenaTickets !== null ? (int) $arenaTickets : (int) $user->arena_tickets;
+        $this->maxSpinCharges = (int) GameConfig::spinEnergy()['max'];
         $this->maxTickets = (int) GameConfig::arenaEnergy()['max'];
         $this->leagueIcon = $league->icon();
         $this->leagueLabel = $league->label();

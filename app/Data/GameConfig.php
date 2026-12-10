@@ -13,18 +13,18 @@ class GameConfig
     public static function spinEnergy(): array
     {
         return [
-            'max' => 3,
-            'regen_interval_seconds' => 240, // 4 minutes
-            'starter_charges' => 3,
+            'max' => 10,
+            'regen_interval_seconds' => 120, // 2 minutes : pas de boutique, on ne fait pas attendre le joueur
+            'starter_charges' => 10,
         ];
     }
 
     public static function arenaEnergy(): array
     {
         return [
-            'max' => 5,
+            'max' => 7,
             'regen_interval_seconds' => 300, // 5 minutes
-            'starter_tickets' => 5,
+            'starter_tickets' => 7,
         ];
     }
 
