@@ -1,0 +1,1099 @@
+/* ==========================================================================
+   WHEELBORN — Page de Présentation (Couverture Enluminée du Grimoire)
+   Préfixe dédié .welcome-* · Protection stricte preserve-3d sur .folio-card
+   ========================================================================== */
+
+html:has([data-welcome-root]) {
+    scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html:has([data-welcome-root]) {
+        scroll-behavior: auto;
+    }
+}
+
+[data-welcome-sfx-toggle] [hidden] {
+    display: none !important;
+}
+
+.welcome-vellum {
+    display: flex;
+    flex-direction: column;
+    gap: 56px;
+}
+
+.welcome-section {
+    scroll-margin-top: 84px;
+}
+
+/* --- Filet de séparation orné d'un fleuron central --- */
+.welcome-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin: 0 auto;
+    width: min(100%, 420px);
+    color: var(--gold-dark);
+}
+
+.welcome-divider::before,
+.welcome-divider::after {
+    content: '';
+    flex: 1 1 auto;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(110, 79, 14, 0.5), transparent);
+}
+
+.welcome-divider-glyph {
+    font-size: 0.9rem;
+    line-height: 1;
+    color: var(--gold-dark);
+    opacity: 0.85;
+}
+
+/* --- En-têtes de section --- */
+.welcome-section-head {
+    text-align: center;
+    max-width: 680px;
+    margin: 0 auto 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+.welcome-eyebrow {
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--wax);
+    margin: 0;
+}
+
+.welcome-heading {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.55rem, 2.5vw, 2.15rem);
+    font-weight: 700;
+    line-height: 1.18;
+    color: var(--ink);
+}
+
+.welcome-subtitle {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 1.05rem;
+    font-style: italic;
+    color: var(--ink-muted);
+    line-height: 1.45;
+}
+
+/* ==========================================================================
+   1. HERO SPLIT — COUVERTURE ENLUMINÉE
+   ========================================================================== */
+
+.welcome-hero {
+    position: relative;
+    border-radius: 10px;
+    border: 2px solid rgba(184, 146, 58, 0.72);
+    background-color: rgba(251, 246, 234, 0.86);
+    background-image:
+        var(--noise-paper),
+        radial-gradient(ellipse at 78% 48%, rgba(223, 192, 110, 0.22) 0%, transparent 56%),
+        linear-gradient(180deg, rgba(251, 246, 234, 0.95) 0%, rgba(235, 224, 200, 0.84) 100%);
+    box-shadow:
+        inset 0 0 0 4px rgba(251, 246, 234, 0.85),
+        inset 0 0 0 5px rgba(184, 146, 58, 0.34),
+        0 10px 28px rgba(42, 26, 8, 0.14);
+    padding: clamp(24px, 4vw, 46px) clamp(20px, 3.8vw, 44px);
+}
+
+/* Conteneur décoratif isolé : overflow: hidden ici UNIQUEMENT, jamais sur l'ancêtre de .folio-card */
+.welcome-hero-backdrop {
+    position: absolute;
+    inset: 0;
+    border-radius: 8px;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.welcome-hero-volvelle {
+    position: absolute;
+    right: -72px;
+    top: 50%;
+    width: clamp(320px, 44vw, 500px);
+    height: clamp(320px, 44vw, 500px);
+    transform: translateY(-50%);
+    opacity: 0.15;
+    color: var(--gold-dark);
+}
+
+.welcome-orbit-outer {
+    transform-box: view-box;
+    transform-origin: 200px 200px;
+    animation: welcomeSpinCw 64s linear infinite;
+}
+
+.welcome-orbit-mid {
+    transform-box: view-box;
+    transform-origin: 200px 200px;
+    animation: welcomeSpinCcw 44s linear infinite;
+}
+
+.welcome-orbit-inner {
+    transform-box: view-box;
+    transform-origin: 200px 200px;
+    animation: welcomeSpinCw 30s linear infinite;
+}
+
+@keyframes welcomeSpinCw {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+@keyframes welcomeSpinCcw {
+    from { transform: rotate(360deg); }
+    to { transform: rotate(0deg); }
+}
+
+/* 8 particules dorées ascendantes */
+.welcome-dust-mote {
+    position: absolute;
+    bottom: -10px;
+    left: var(--mote-x, 70%);
+    width: var(--mote-size, 4px);
+    height: var(--mote-size, 4px);
+    border-radius: 50%;
+    background: var(--gold-light);
+    box-shadow: 0 0 8px rgba(223, 192, 110, 0.9);
+    opacity: 0;
+    animation: welcomeMoteRise var(--mote-dur, 7s) ease-in-out var(--mote-delay, 0s) infinite;
+}
+
+@keyframes welcomeMoteRise {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, 0, 0) scale(0.6);
+    }
+    20% {
+        opacity: 0.72;
+    }
+    80% {
+        opacity: 0.48;
+    }
+    100% {
+        opacity: 0;
+        transform: translate3d(var(--mote-drift, 14px), -260px, 0) scale(1.1);
+    }
+}
+
+.welcome-hero-grid {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr);
+    gap: 32px;
+    align-items: center;
+}
+
+.welcome-hero-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2.15rem, 4.2vw, 3.35rem);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+}
+
+.welcome-hero-pitch {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: clamp(1.06rem, 1.35vw, 1.2rem);
+    line-height: 1.55;
+    color: var(--ink-sepia);
+    max-width: 540px;
+}
+
+.welcome-hero-starter {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 8px 14px;
+    border-radius: 7px;
+    background: rgba(235, 224, 200, 0.72);
+    border: 1px solid rgba(126, 95, 26, 0.34);
+    font-family: var(--font-body);
+    font-size: 0.94rem;
+    font-weight: 600;
+    color: var(--ink-sepia);
+}
+
+.welcome-hero-starter-tag {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(36, 87, 58, 0.12);
+    border: 1px solid rgba(36, 87, 58, 0.38);
+    font-family: var(--font-display);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--forest);
+}
+
+.welcome-hero-card-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.welcome-card-hint {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    font-style: italic;
+    color: var(--ink-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* Micro-tilt 3D sûr : uniquement sur pointeur fin, neutralisé dès que .folio-card est retournée */
+.welcome-card-tilt {
+    width: min(100%, 316px);
+    margin-inline: auto;
+    transition: transform 0.22s ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .welcome-card-tilt.is-tilting:not(.has-flipped):not(.is-flipping) {
+        transform: perspective(1200px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+        transition: transform 0.08s ease-out;
+    }
+}
+
+.welcome-card-tilt.has-flipped,
+.welcome-card-tilt.is-flipping {
+    transform: none !important;
+}
+
+.welcome-vellum .folio-card .folio-name {
+    font-size: 0.88rem;
+}
+
+/* ==========================================================================
+   2. RUBAN DES SCEAUX (4 CARTOUCHES COPISTE)
+   ========================================================================== */
+
+.welcome-ribbon {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.welcome-seal-card {
+    padding: 16px 14px;
+    border-radius: 8px;
+    background: rgba(251, 246, 234, 0.82);
+    border: 1.5px solid rgba(184, 146, 58, 0.42);
+    box-shadow:
+        inset 0 0 0 3px transparent,
+        inset 0 0 0 4px rgba(126, 95, 26, 0.12),
+        0 4px 12px rgba(42, 26, 8, 0.08);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+}
+
+.welcome-seal-value {
+    font-family: var(--font-display);
+    font-size: clamp(1.4rem, 2.2vw, 1.85rem);
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--wax);
+}
+
+.welcome-seal-label {
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink);
+}
+
+.welcome-seal-meta {
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    font-style: italic;
+    color: var(--ink-muted);
+}
+
+/* ==========================================================================
+   3. MINI-VOLVELLE D'ESSAI (SANS COMPTE)
+   ========================================================================== */
+
+.welcome-volvelle-shell {
+    padding: clamp(20px, 3vw, 32px);
+}
+
+.welcome-volvelle-grid {
+    display: grid;
+    grid-template-columns: minmax(280px, 410px) minmax(0, 1fr);
+    gap: 32px;
+    align-items: center;
+}
+
+.welcome-volvelle-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+}
+
+.welcome-volvelle-stage {
+    max-width: 390px;
+}
+
+.welcome-demo-steps {
+    width: 100%;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.welcome-demo-step {
+    padding: 7px 9px;
+    border-radius: 6px;
+    background: rgba(245, 237, 216, 0.78);
+    border: 1.5px solid var(--vellum-border);
+    text-align: center;
+    transition: border-color 0.22s ease, background 0.22s ease, transform 0.22s ease;
+}
+
+.welcome-demo-step.is-active {
+    border-color: var(--gold);
+    background: var(--vellum-bright);
+    transform: translateY(-2px);
+    box-shadow: 0 0 0 2px rgba(184, 146, 58, 0.24);
+}
+
+.welcome-demo-step.is-locked {
+    border-color: var(--step-accent, var(--gold-dark));
+    background: var(--vellum-bright);
+}
+
+.welcome-demo-step-label {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+}
+
+.welcome-demo-step-value {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Panneau droit : Folio d'assemblage en direct */
+.welcome-demo-folio {
+    padding: 20px;
+    border-radius: 8px;
+    background-color: var(--vellum-bright);
+    background-image:
+        var(--noise-paper),
+        linear-gradient(180deg, rgba(251, 246, 234, 0.98), rgba(235, 224, 200, 0.92));
+    border: 2px solid var(--vellum-border);
+    box-shadow:
+        inset 0 0 0 4px transparent,
+        inset 0 0 0 5px rgba(126, 95, 26, 0.18),
+        0 8px 22px rgba(42, 26, 8, 0.14);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    transition: border-color 0.3s ease, box-shadow 0.35s ease;
+}
+
+.welcome-demo-folio[data-rarity="rare"] {
+    border-color: var(--pigment-ice);
+    box-shadow:
+        inset 0 0 0 4px transparent,
+        inset 0 0 0 5px rgba(42, 58, 122, 0.28),
+        0 8px 22px rgba(42, 58, 122, 0.18);
+}
+
+.welcome-demo-folio[data-rarity="epic"] {
+    border-color: var(--pigment-teleportation);
+    box-shadow:
+        inset 0 0 0 4px transparent,
+        inset 0 0 0 5px rgba(184, 146, 58, 0.42),
+        0 10px 24px rgba(84, 39, 74, 0.22);
+}
+
+.welcome-demo-folio[data-rarity="legendary"] {
+    border-color: var(--gold);
+    box-shadow:
+        inset 0 0 0 4px transparent,
+        inset 0 0 0 5px rgba(216, 184, 96, 0.65),
+        0 0 28px rgba(216, 184, 96, 0.4),
+        0 10px 26px rgba(110, 79, 14, 0.28);
+}
+
+.welcome-demo-folio-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.welcome-demo-status {
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-sepia);
+}
+
+.welcome-demo-portrait {
+    max-width: 214px;
+}
+
+.welcome-demo-layer {
+    transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.22, 1.2, 0.36, 1);
+}
+
+.welcome-demo-layer.is-hidden-layer {
+    opacity: 0;
+    transform: scale(0.92);
+}
+
+.welcome-demo-folio .trait-pill.is-pending {
+    opacity: 0.56;
+    font-style: italic;
+}
+
+.welcome-demo-synergies {
+    min-height: 54px;
+    padding: 10px 12px;
+    border-radius: 6px;
+    background: rgba(220, 206, 169, 0.38);
+    border: 1px solid rgba(126, 95, 26, 0.26);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+}
+
+.welcome-demo-syn-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.welcome-demo-syn-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-family: var(--font-display);
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--gold-dark);
+    background: rgba(184, 146, 58, 0.2);
+    border: 1px solid rgba(110, 79, 14, 0.45);
+}
+
+.welcome-demo-syn-badge.is-unstable {
+    color: var(--wax);
+    background: rgba(138, 26, 20, 0.12);
+    border-color: rgba(138, 26, 20, 0.46);
+}
+
+.welcome-demo-syn-desc {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    line-height: 1.35;
+    color: var(--ink-sepia);
+}
+
+.welcome-demo-foot {
+    padding-top: 10px;
+    border-top: 1px solid rgba(126, 95, 26, 0.22);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.welcome-demo-counter {
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    font-style: italic;
+    color: var(--ink-muted);
+}
+
+/* ==========================================================================
+   5. ARÈNE 1V1 (RUPTURE SOMBRE) & 5 LIGUES FIDE
+   ========================================================================== */
+
+.welcome-arena-stage {
+    padding: clamp(18px, 3vw, 28px);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.welcome-arena-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 20px;
+}
+
+.welcome-arena-side {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.welcome-arena-fighter {
+    position: relative;
+    width: min(100%, 316px);
+    padding: 14px 16px;
+    border-radius: 8px;
+    background-color: var(--vellum-light);
+    background-image:
+        var(--noise-paper),
+        linear-gradient(180deg, rgba(248, 242, 226, 0.98), rgba(235, 224, 200, 0.92));
+    border: 2px solid var(--vellum-border);
+    box-shadow: 0 10px 26px rgba(6, 3, 1, 0.52);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.welcome-arena-fighter.is-winner {
+    border-color: var(--gold);
+    box-shadow:
+        inset 0 0 0 4px transparent,
+        inset 0 0 0 5px rgba(223, 192, 110, 0.62),
+        0 0 26px rgba(223, 192, 110, 0.45),
+        0 12px 28px rgba(6, 3, 1, 0.65);
+}
+
+.welcome-arena-fighter.is-loser {
+    filter: sepia(0.32) brightness(0.88);
+}
+
+.welcome-arena-fighter .duel-stamp {
+    top: auto;
+    bottom: 42px;
+    padding: 5px 14px;
+    font-size: 0.96rem;
+    transform: translateX(-50%) rotate(-7deg);
+    animation: none;
+}
+
+.welcome-arena-portrait {
+    max-width: 158px;
+}
+
+.welcome-arena-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.welcome-arena-elo--up {
+    color: var(--forest);
+}
+
+.welcome-arena-elo--down {
+    color: var(--wax);
+}
+
+.welcome-arena-log {
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.welcome-arena-log-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px dotted rgba(110, 79, 14, 0.4);
+    font-family: var(--font-display);
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-sepia);
+}
+
+.welcome-log-turn {
+    flex-shrink: 0;
+    padding: 1px 7px;
+    border-radius: 4px;
+    background: rgba(82, 56, 31, 0.12);
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--ink-sepia);
+}
+
+/* Frise des 5 Ligues FIDE */
+.welcome-leagues-strip {
+    margin-top: 18px;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.welcome-league-card {
+    position: relative;
+    padding: 18px 10px 14px;
+    border-radius: 8px;
+    background: rgba(251, 246, 234, 0.88);
+    border: 1.5px solid color-mix(in srgb, var(--league-ink, #536270) 42%, var(--vellum-border));
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+}
+
+.welcome-league-card.is-starter {
+    padding-top: 20px;
+    border-width: 2px;
+    border-color: var(--league-ink, #536270);
+    background: var(--vellum-bright);
+    box-shadow: 0 6px 16px rgba(42, 26, 8, 0.12);
+}
+
+.welcome-league-starter-badge {
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--leather);
+    border: 1px solid var(--gold);
+    font-family: var(--font-display);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold-light);
+    white-space: nowrap;
+}
+
+.welcome-league-icon {
+    font-size: 1.45rem;
+    line-height: 1.1;
+}
+
+.welcome-league-name {
+    font-family: var(--font-display);
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--league-ink, var(--ink));
+}
+
+.welcome-league-range {
+    font-family: var(--font-body);
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+}
+
+/* ==========================================================================
+   6. SYNERGIES, ROSTER DES 8 RACES & 4 ACTES ROMAINS
+   ========================================================================== */
+
+.welcome-races-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.welcome-race-tile {
+    padding: 12px 10px;
+    border-radius: 8px;
+    background: rgba(251, 246, 234, 0.82);
+    border: 1.5px solid var(--vellum-border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 6px;
+    transition: border-color 0.18s ease, transform 0.18s ease;
+}
+
+.welcome-race-tile:hover {
+    border-color: var(--gold);
+    transform: translateY(-2px);
+}
+
+.welcome-race-plate {
+    width: 100%;
+    height: 104px;
+    border-radius: 6px;
+    background: radial-gradient(ellipse at 50% 62%, var(--vellum-bright) 0%, rgba(220, 206, 169, 0.68) 100%);
+    border: 1px solid rgba(126, 95, 26, 0.24);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    padding: 6px;
+}
+
+.welcome-race-plate img {
+    max-height: 92px;
+    width: auto;
+    object-fit: contain;
+    filter: drop-shadow(0 4px 4px rgba(42, 26, 8, 0.2));
+}
+
+.welcome-race-fallback-icon {
+    width: 40px;
+    height: 40px;
+    color: var(--ink-sepia);
+}
+
+.welcome-race-name {
+    font-family: var(--font-display);
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.15;
+}
+
+.welcome-race-archetype {
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    font-style: italic;
+    color: var(--ink-muted);
+    line-height: 1.2;
+}
+
+.welcome-acts-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.welcome-act-card {
+    padding: 18px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.welcome-act-numeral {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(184, 146, 58, 0.2);
+    border: 1.5px solid var(--gold-dark);
+    font-family: var(--font-display);
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: var(--wax);
+}
+
+.welcome-act-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.welcome-act-desc {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 0.94rem;
+    line-height: 1.42;
+    color: var(--ink-sepia);
+}
+
+.welcome-act-detail {
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px dotted rgba(110, 79, 14, 0.35);
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--gold-dark);
+}
+
+/* ==========================================================================
+   7. CTA FINAL — LETTRINE ENLUMINÉE
+   ========================================================================== */
+
+.welcome-cta-final {
+    padding: clamp(24px, 4vw, 42px) clamp(20px, 4vw, 44px);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+}
+
+.welcome-cta-lead {
+    display: block;
+    max-width: 580px;
+    margin: 0 auto;
+    font-family: var(--font-body);
+    font-size: 1.08rem;
+    line-height: 1.55;
+    color: var(--ink-sepia);
+    text-align: left;
+}
+
+.welcome-cta-lead::after {
+    content: '';
+    display: table;
+    clear: both;
+}
+
+.welcome-dropcap {
+    float: left;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    box-sizing: border-box;
+    font-family: var(--font-gothic);
+    font-size: 2.45rem;
+    line-height: 1;
+    padding: 0 0 0.06rem;
+    margin: 0.16rem 0.42rem 0.12rem 0;
+    border-radius: 6px;
+    color: var(--wax);
+    background: linear-gradient(180deg, rgba(251, 246, 234, 0.95), rgba(220, 206, 169, 0.72));
+    border: 1.5px solid var(--gold);
+    box-shadow: inset 0 0 0 2px rgba(184, 146, 58, 0.28);
+}
+
+.welcome-cta-pack {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    font-family: var(--font-display);
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--ink-sepia);
+}
+
+.welcome-cta-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: rgba(251, 246, 234, 0.88);
+    border: 1px solid rgba(126, 95, 26, 0.34);
+    white-space: nowrap;
+}
+
+/* ==========================================================================
+   RÉVÉLATION AU SCROLL (sans bloquer sans JS, sans forwards sur .folio-card)
+   ========================================================================== */
+
+.welcome-reveal-ready [data-welcome-reveal]:not(.is-revealed) {
+    opacity: 0;
+    transform: translateY(14px);
+}
+
+[data-welcome-reveal].is-revealed {
+    animation: welcomeRevealIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@keyframes welcomeRevealIn {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .welcome-orbit-outer,
+    .welcome-orbit-mid,
+    .welcome-orbit-inner,
+    .welcome-dust-mote {
+        animation: none !important;
+    }
+
+    .welcome-dust-mote {
+        display: none;
+    }
+
+    .welcome-reveal-ready [data-welcome-reveal]:not(.is-revealed) {
+        opacity: 1;
+        transform: none;
+    }
+
+    [data-welcome-reveal].is-revealed {
+        animation: none;
+    }
+}
+
+/* ==========================================================================
+   RESPONSIVE (1080px · 768px · 375px)
+   ========================================================================== */
+
+@media (max-width: 1024px) {
+    .welcome-hero-grid {
+        grid-template-columns: minmax(0, 1fr);
+        text-align: center;
+    }
+
+    .welcome-hero-pitch {
+        margin-inline: auto;
+    }
+
+    .welcome-hero-actions,
+    .welcome-hero-starter {
+        justify-content: center;
+    }
+
+    .welcome-volvelle-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .welcome-acts-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .welcome-leagues-strip {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .welcome-vellum {
+        gap: 40px;
+    }
+
+    .welcome-ribbon {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .welcome-arena-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+    }
+
+    .welcome-races-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 520px) {
+    .welcome-navbar-inner {
+        padding: 0 10px;
+        gap: 6px;
+    }
+
+    .welcome-navbar-inner .codex-brand {
+        gap: 6px;
+    }
+
+    .welcome-navbar-inner .codex-brand-crest {
+        width: 24px;
+        height: 24px;
+    }
+
+    .welcome-navbar-inner .codex-brand-name {
+        font-size: 1.15rem;
+    }
+
+    .welcome-navbar-actions {
+        gap: 6px;
+    }
+
+    .welcome-navbar-inner .codex-sfx-toggle {
+        width: 30px;
+        height: 30px;
+    }
+
+    .welcome-nav-login {
+        padding: 4px 5px;
+        font-size: 0.72rem;
+    }
+
+    .welcome-nav-cta {
+        padding: 6px 10px;
+        font-size: 0.72rem;
+        letter-spacing: 0.04em;
+    }
+
+    .welcome-leagues-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .welcome-acts-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .welcome-volvelle-stage {
+        max-width: 288px;
+    }
+
+    .welcome-demo-folio {
+        padding: 14px 12px;
+    }
+
+    .welcome-vellum .folio-card .folio-name {
+        font-size: 0.82rem;
+    }
+}

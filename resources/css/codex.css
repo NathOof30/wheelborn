@@ -143,10 +143,15 @@ body.codex-body ::-webkit-scrollbar-thumb:hover {
     width: 28px;
     height: 28px;
     color: var(--gold-light);
+}
+
+.codex-brand .codex-brand-wheel {
+    transform-box: view-box;
+    transform-origin: 18px 18px;
     transition: transform 0.35s ease;
 }
 
-.codex-brand:hover .codex-brand-crest {
+.codex-brand:hover .codex-brand-wheel {
     transform: rotate(45deg);
 }
 
@@ -611,6 +616,7 @@ body.codex-body ::-webkit-scrollbar-thumb:hover {
 
 .btn-brass {
     position: relative;
+    overflow: hidden;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -657,6 +663,8 @@ body.codex-body ::-webkit-scrollbar-thumb:hover {
 }
 
 .btn-wax {
+    position: relative;
+    overflow: hidden;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -691,6 +699,30 @@ body.codex-body ::-webkit-scrollbar-thumb:hover {
 .btn-wax:disabled {
     opacity: 0.55;
     cursor: not-allowed;
+}
+
+/* Reflet métallique glissant (Brass Sheen) au survol des boutons scellés */
+.btn-brass::after,
+.btn-wax::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(112deg, transparent 22%, rgba(255, 246, 214, 0.34) 50%, transparent 78%);
+    transform: translateX(-125%);
+    pointer-events: none;
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-brass:hover:not(:disabled)::after,
+.btn-wax:hover:not(:disabled)::after {
+    transform: translateX(125%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .btn-brass::after,
+    .btn-wax::after {
+        display: none;
+    }
 }
 
 .btn-cartouche {

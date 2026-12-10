@@ -2,10 +2,11 @@
 
 use App\Http\Controllers\ProfileController;
 use App\Models\User;
+use App\View\Presenters\WelcomePagePresenter;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
+Route::get('/', function (WelcomePagePresenter $presenter) {
+    return view('welcome', $presenter->present());
 });
 
 Route::get('/dashboard', function () {
