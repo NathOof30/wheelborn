@@ -28,7 +28,7 @@ class PlayerHudTest extends TestCase
             ->assertStatus(200)
             ->assertSee('450')
             ->assertSee('1200')
-            ->assertSee('2/3');
+            ->assertSee('2/10');
     }
 
     public function test_player_hud_updates_when_stats_updated_event_is_dispatched(): void
@@ -56,18 +56,18 @@ class PlayerHudTest extends TestCase
     {
         $user = User::factory()->create([
             'spin_charges' => 1,
-            'last_spin_regen_at' => now()->subMinutes(10), // Assez pour régénérer 2 charges
+            'last_spin_regen_at' => now()->subMinutes(30), // Bien plus qu'il n'en faut pour remplir la jauge
             'is_admin' => false,
         ]);
 
         $this->actingAs($user);
 
         Livewire::test(PlayerHud::class)
-            ->assertSet('spinCharges', 3)
-            ->assertSee('3/3');
+            ->assertSet('spinCharges', 10)
+            ->assertSee('10/10');
 
         $user->refresh();
-        $this->assertEquals(3, $user->spin_charges);
+        $this->assertEquals(10, $user->spin_charges);
     }
 
     public function test_player_hud_refreshes_user_before_regeneration_after_external_mutation(): void
@@ -75,9 +75,9 @@ class PlayerHudTest extends TestCase
         $user = User::factory()->create([
             'coins' => 250,
             'elo' => 1000,
-            'spin_charges' => 3,
+            'spin_charges' => 10,
             'last_spin_regen_at' => null,
-            'arena_tickets' => 5,
+            'arena_tickets' => 7,
             'last_arena_regen_at' => null,
             'is_admin' => false,
         ]);
@@ -91,8 +91,8 @@ class PlayerHudTest extends TestCase
             $component = Livewire::test(PlayerHud::class)
                 ->assertSet('coins', 250)
                 ->assertSet('elo', 1000)
-                ->assertSet('spinCharges', 3)
-                ->assertSet('arenaTickets', 5);
+                ->assertSet('spinCharges', 10)
+                ->assertSet('arenaTickets', 7);
             $mountQueries = DB::getQueryLog();
         } finally {
             DB::disableQueryLog();
@@ -104,13 +104,13 @@ class PlayerHudTest extends TestCase
             'coins' => 775,
             'elo' => 1450,
             'spin_charges' => 1,
-            'last_spin_regen_at' => now()->subMinutes(10),
+            'last_spin_regen_at' => now()->subMinutes(30),
         ]);
 
         $component->dispatch('stats-updated')
             ->assertSet('coins', 775)
             ->assertSet('elo', 1450)
-            ->assertSet('spinCharges', 3)
+            ->assertSet('spinCharges', 10)
             ->assertSet('leagueLabel', 'Or');
 
         // Promotion vers Platine (changement d'icône medal -> shield) via appel direct refreshStats()

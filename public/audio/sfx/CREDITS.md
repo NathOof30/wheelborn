@@ -12,12 +12,23 @@ et *85 short music jingles* (jingleSounds_Kenney.zip).
 | `reveal-rare.ogg` | Interface Sounds | `confirmation_002.ogg` | Révélation Rare |
 | `reveal-epic.ogg` | Jingles | `jingles_STEEL00.ogg` | Révélation Épique |
 | `reveal-legendary.ogg` | Jingles | `jingles_STEEL07.ogg` | Révélation Légendaire |
-| `sword-hit-1/2/3.ogg` | RPG | `knifeSlice.ogg`, `knifeSlice2.ogg`, `chop.ogg` | Coup en arène (variante au hasard) |
-| `sword-crit.ogg` | RPG | `metalPot2.ogg` | Coup critique |
-| `dodge.ogg` | RPG | `cloth2.ogg` | Esquive |
-| `ko.ogg` | Jingles | `jingles_HIT10.ogg` | K.O. |
 | `coin-drop-1/2.ogg` | RPG | `handleCoins.ogg`, `handleCoins2.ogg` | Recyclage en or |
 | `ui-toggle.ogg` | RPG | `bookFlip2.ogg` | Activation du son |
+
+## Sons de combat (synthétisés pour Wheelborn)
+
+Les bruits de lame des packs Kenney sonnaient comme du métal rouillé et agressaient l'oreille. Les sons de combat
+sont donc générés par `tools/sfx/synth_combat.py` (Python + numpy) : un souffle d'air suivi d'un choc sourd,
+sans aigus métalliques. Aucune licence tierce.
+
+| Fichier du jeu | Moment |
+|---|---|
+| `sword-hit-1/2/3.wav` | Coup en arène (variante au hasard) |
+| `sword-crit.wav` | Coup critique (souffle plus ample, double impact) |
+| `dodge.wav` | Esquive (passage d'air seul) |
+| `ko.wav` | K.O. (grondement grave) |
+
+Pour les régénérer : `python tools/sfx/synth_combat.py public/audio/sfx`.
 
 Pour remplacer un son : déposer un autre `.ogg` (moins de 50 Ko) sous le même nom. Un `.mp3` du même nom est lu en secours
 par les navigateurs qui ne décodent pas l'OGG.

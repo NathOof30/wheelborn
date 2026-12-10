@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Livewire\CharacterWheel;
 use App\Models\User;
+use App\Services\EnergyManagerService;
 use App\Services\WorkshopService;
 use DomainException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -27,8 +28,8 @@ class EmergencySpinTest extends TestCase
     private function playerWithoutCharges(int $coins = 1000): User
     {
         return User::factory()->create([
-            'coins'              => $coins,
-            'spin_charges'       => 0,
+            'coins' => $coins,
+            'spin_charges' => 0,
             'last_spin_regen_at' => now(),
         ]);
     }
@@ -83,8 +84,8 @@ class EmergencySpinTest extends TestCase
 
     public function test_purchase_is_refused_if_a_charge_regenerated_in_the_meantime(): void
     {
-        // Affiché à 0 charge, mais la recharge de 4 minutes est arrivée entre-temps
-        $user = User::factory()->create(['coins' => 1000, 'spin_charges' => 0, 'last_spin_regen_at' => now()->subMinutes(5)]);
+        // Affiché à 0 charge, mais la recharge de 2 minutes est arrivée entre-temps
+        $user = User::factory()->create(['coins' => 1000, 'spin_charges' => 0, 'last_spin_regen_at' => now()->subSeconds(150)]);
 
         try {
             $this->service()->buyEmergencySpin($user);
@@ -95,7 +96,7 @@ class EmergencySpinTest extends TestCase
 
         // Aucune pièce débitée, et la charge rechargée n'est pas perdue (le chrono n'a pas bougé)
         $this->assertDatabaseHas('users', ['id' => $user->id, 'coins' => 1000]);
-        app(\App\Services\EnergyManagerService::class)->regenSpins($user->fresh());
+        app(EnergyManagerService::class)->regenSpins($user->fresh());
         $this->assertDatabaseHas('users', ['id' => $user->id, 'spin_charges' => 1]);
     }
 

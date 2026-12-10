@@ -73,7 +73,7 @@ Après avoir exécuté `php artisan migrate --seed`, ces comptes sont immédiate
 | Rôle | Email | Mot de passe | Privilèges & État initial |
 |:---|:---|:---|:---|
 | **Administrateur** | `admin@wheelborn.test` | `password` | **5 cartes de démo pré-générées** (Paper Doll Épée/Bâton, Synergie Démon, Légendaire, Cadenas), **999 charges**, **999 999 🪙**, barre d'outils admin de test |
-| **Joueur Normal (UX)** | `player@wheelborn.test` | `password` | **Collection vierge (0 carte)**, 3 charges standard, 250 🪙, 5 tickets d'arène (expérience utilisateur débutant) |
+| **Joueur Normal (UX)** | `player@wheelborn.test` | `password` | **Collection vierge (0 carte)**, 10 charges standard, 250 🪙, 7 tickets d'arène (expérience utilisateur débutant) |
 | **Compte Développeur** | `nathanael.leang@gmail.com` | `password` | Privilèges administrateurs activés |
 
 > [!TIP]
@@ -92,7 +92,7 @@ php artisan game:demo-setup --fresh  # repart d'une base vide (migrate:fresh)
 
 | Compte | Mot de passe | Profil |
 |:---|:---|:---|
-| `bronze@wheelborn.test` | `password` | Débutant : Ligue Bronze (950 Élo), 2 combattants Communs, 250 🪙, 3 charges |
+| `bronze@wheelborn.test` | `password` | Débutant : Ligue Bronze (950 Élo), 2 combattants Communs, 250 🪙, 10 charges |
 | `argent@wheelborn.test` | `password` | Régulier : Ligue Argent (1250 Élo), 8 combattants (Communs, Rares, Épiques), atelier entamé, 3 favoris |
 | `admin@wheelborn.test` | `password` | Maître (2300 Élo) : atelier au maximum, 999 999 🪙, charges illimitées, God Mode & Forge |
 

@@ -174,9 +174,9 @@
                 @if ($isAdmin)
                     <span class="font-display font-bold text-sm text-brass-dark tabular-nums">∞ Illimité</span>
                 @else
-                    <div class="flex items-center gap-1" aria-label="{{ $spinCharges }} sur {{ $maxCharges }} charges">
+                    <div class="flex items-center gap-0.5" aria-label="{{ $spinCharges }} sur {{ $maxCharges }} charges">
                         @for ($i = 1; $i <= $maxCharges; $i++)
-                            <svg class="w-4 h-4 {{ $i <= $spinCharges ? 'text-wax' : 'text-ink-muted/30' }}" viewBox="0 0 18 22" aria-hidden="true">
+                            <svg class="w-3.5 h-3.5 {{ $i <= $spinCharges ? 'text-wax' : 'text-ink-muted/30' }}" viewBox="0 0 18 22" aria-hidden="true">
                                 <path d="M9 1.5 C9 1.5 2.5 10 2.5 14.2 C2.5 17.8 5.4 20.5 9 20.5 C12.6 20.5 15.5 17.8 15.5 14.2 C15.5 10 9 1.5 9 1.5 Z" fill="currentColor"/>
                             </svg>
                         @endfor

@@ -122,7 +122,6 @@ class DemoSetupService
         $user = $this->createUser(self::BRONZE_EMAIL, 'Novice de Bronze', [
             'elo' => 950,
             'coins' => 250,
-            'spin_charges' => 3,
             'level' => 1,
         ]);
 
@@ -137,7 +136,6 @@ class DemoSetupService
         $user = $this->createUser(self::SILVER_EMAIL, "Duelliste d'Argent", [
             'elo' => 1250,
             'coins' => 1800,
-            'spin_charges' => 3,
             'level' => 6,
         ]);
 
@@ -222,8 +220,8 @@ class DemoSetupService
             'password' => $this->passwordHash,
             'pity_counter' => 0,
             'xp' => User::totalXpRequiredForLevel($level),
-            'spin_charges' => 3,
-            'arena_tickets' => 5,
+            'spin_charges' => GameConfig::spinEnergy()['starter_charges'],
+            'arena_tickets' => GameConfig::arenaEnergy()['starter_tickets'],
             'is_admin' => false,
         ], $attributes));
     }

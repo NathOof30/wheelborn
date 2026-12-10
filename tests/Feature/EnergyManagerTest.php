@@ -16,7 +16,7 @@ class EnergyManagerTest extends TestCase
     {
         $user = User::factory()->create([
             'spin_charges' => 0,
-            'last_spin_regen_at' => now()->subMinutes(10), // 600s passées (recharge de 2 charges de 240s)
+            'last_spin_regen_at' => now()->subMinutes(5), // 300s passées (recharge de 2 charges de 120s)
             'is_admin' => false,
         ]);
 
@@ -40,7 +40,7 @@ class EnergyManagerTest extends TestCase
         $service->regenSpins($user);
 
         $user->refresh();
-        $this->assertEquals(3, $user->spin_charges);
+        $this->assertEquals(10, $user->spin_charges);
         $this->assertNull($user->last_spin_regen_at);
     }
 
@@ -48,24 +48,24 @@ class EnergyManagerTest extends TestCase
     {
         $user = User::factory()->create([
             'spin_charges' => 2,
-            'last_spin_regen_at' => now()->subSeconds(60), // 60s écoulées sur 240s
+            'last_spin_regen_at' => now()->subSeconds(60), // 60s écoulées sur 120s
             'is_admin' => false,
         ]);
 
         $service = app(EnergyManagerService::class);
         $remaining = $service->getNextSpinRegenSeconds($user);
 
-        // Doit rester environ 180s (entre 178 et 180)
-        $this->assertGreaterThanOrEqual(178, $remaining);
-        $this->assertLessThanOrEqual(180, $remaining);
+        // Doit rester environ 60s (entre 58 et 60)
+        $this->assertGreaterThanOrEqual(58, $remaining);
+        $this->assertLessThanOrEqual(60, $remaining);
     }
 
     public function test_fast_path_executes_zero_queries_when_pool_is_full_or_timer_not_elapsed(): void
     {
         $fullUser = User::factory()->create([
-            'spin_charges' => 3,
+            'spin_charges' => 10,
             'last_spin_regen_at' => null,
-            'arena_tickets' => 5,
+            'arena_tickets' => 7,
             'last_arena_regen_at' => null,
             'is_admin' => false,
         ]);
@@ -108,7 +108,7 @@ class EnergyManagerTest extends TestCase
     {
         $user = User::factory()->create([
             'spin_charges' => 0,
-            'last_spin_regen_at' => now()->subSeconds(250),
+            'last_spin_regen_at' => now()->subSeconds(130),
             'arena_tickets' => 1,
             'last_arena_regen_at' => now()->subSeconds(10),
             'is_admin' => false,

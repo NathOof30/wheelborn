@@ -50,7 +50,7 @@ class EnergyManagerService
     // --- Tickets d'arène ---
 
     /**
-     * Régénère les tickets d'arène du joueur (1 toutes les 5 minutes, 5 maximum).
+     * Régénère les tickets d'arène du joueur (1 toutes les 5 minutes, 7 maximum).
      */
     public function regenArenaTickets(User $user): void
     {

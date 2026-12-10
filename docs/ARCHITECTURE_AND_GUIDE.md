@@ -51,7 +51,7 @@ Le code est rigoureusement découplé conformément aux spécifications du proje
 ## 2. Explications des Mécaniques Clés (Version 2.0)
 
 ### 2.1. Comment fonctionne la génération & la jauge de chance ?
-1. **Invocations rapides (Micro-sessions 5-10 min)** : Le joueur dispose d'un stock de **3 charges maximum**. Une charge se régénère automatiquement toutes les **4 minutes** (240 secondes).
+1. **Invocations rapides (Micro-sessions 5-10 min)** : Le joueur dispose d'un stock de **10 charges maximum**. Une charge se régénère automatiquement toutes les **2 minutes** (120 secondes).
 2. **Jauge de Chance (Pity System 10/10)** : Chaque tirage standard fait monter la jauge d'une unité. Au 10ème tirage, un **Super Spin garanti** est déclenché (0% commun, 60% rare, 30% épique, 10% légendaire + pouvoir rare ou mythique garanti). Cette jauge remplace avantageusement le Daily spin.
 3. **Sélection des 3 composantes** : Lors du lancement, un tirage pondéré (`weightedChoice`) détermine la **Race**, l'**Arme** et le **Pouvoir** selon leurs poids respectifs définis dans `races.js`, `weapons.js` et `powers.js`.
 4. **Tiers de pouvoirs** : Les pouvoirs sont catégorisés en *Communs* (~60%), *Rares* (~28%) et *Mythiques* (~12%).
@@ -77,7 +77,7 @@ Dans `src/data/config.js` :
 
 ### 2.5. Comment fonctionnent les combats d'Arène, Tickets & Formule ÉLO ?
 Dans `src/combat/opponentsPool.js` et `src/progression/progressionManager.js` :
-1. **Tickets d'Arène (Régulation anti-farm)** : Réserve de **5 tickets max**, régénération d'**1 ticket toutes les 5 minutes**.
+1. **Tickets d'Arène (Régulation anti-farm)** : Réserve de **7 tickets max**, régénération d'**1 ticket toutes les 5 minutes**.
 2. **Formule officielle ÉLO FIDE** : Calcul d'espérance de score $E = \frac{1}{1 + 10^{(R_{\text{adv}} - R_{\text{joueur}})/400}}$ avec facteur $K = 32$.
 3. **5 Ligues Compétitives** : Bronze (0-999), Argent (1000-1199, rang de départ), Or (1200-1399), Platine (1400-1599), Maître (1600+).
 4. **Récompenses de duel** : Les victoires rapportent des Pièces d'Or (bonifiées contre les rivaux plus forts et par l'Atelier) et des points d'Élo.
@@ -95,7 +95,7 @@ Dans `src/ui/extrasUI.js` et `src/progression/progressionManager.js` :
 
 | Ce que vous souhaitez modifier | Fichier concerné | Lignes / Variables clés |
 | :--- | :--- | :--- |
-| **Énergie Invocations & Arène** | `src/data/config.js` | `SPIN_ENERGY` (3 max, 4 min) et `ARENA_ENERGY` (5 max, 5 min) |
+| **Énergie Invocations & Arène** | `src/data/config.js` | `SPIN_ENERGY` (10 max, 2 min) et `ARENA_ENERGY` (7 max, 5 min) |
 | **Probabilités Rareté & Super Spin** | `src/data/config.js` | `RARITY_WEIGHTS` et `LUCKY_RARITY_WEIGHTS` |
 | **Tiers de Pouvoirs** | `src/data/powers.js` | Propriété `tier: 'common' \| 'rare' \| 'mythic'` et `POWERS_TIERS` |
 | **Ligues & Facteur K ÉLO** | `src/data/config.js` | `ELO_CONFIG` (Ligues, `STARTING_ELO: 1000`, `K_FACTOR: 32`) |
