@@ -157,33 +157,37 @@
     @endif
 
     {{-- En-tête & Cartouches Énergie / Pity --}}
-    <div class="codex-panel p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
-        <div>
-            <h1 class="font-display font-extrabold text-xl sm:text-2xl text-ink tracking-wide">
-                La Roue du Destin
-            </h1>
-            <p class="text-sm text-ink-sepia">
-                Scellez une race, une arme et un pouvoir pour invoquer un combattant.
-            </p>
-        </div>
+    {{-- Scène Principale : Panel Gauche (Charges/Chance + Volvelle) & Panel Droit (Étapes + Carte Universelle) --}}
+    <div
+        x-data="codexVolvelle()"
+        class="invocation-grid"
+    >
+        {{-- Colonne Gauche : Charges & Chance compacts au-dessus de la Volvelle centrée --}}
+        <div class="volvelle-column">
+            <script type="application/json" x-ref="bootConfig" wire:ignore>@json($volvelleBootConfig)</script>
 
-        <div class="flex flex-wrap items-center gap-3">
-            {{-- Charges + Chrono Live --}}
-            <div class="codex-well px-3.5 py-2 flex items-center gap-2.5">
-                <span class="font-display text-xs font-bold uppercase tracking-wider text-ink-sepia">Charges :</span>
-                @if ($isAdmin)
-                    <span class="font-display font-bold text-sm text-brass-dark tabular-nums">∞ Illimité</span>
-                @else
-                    <div class="flex items-center gap-1" aria-label="{{ $spinCharges }} sur {{ $maxCharges }} charges">
-                        @for ($i = 1; $i <= $maxCharges; $i++)
-                            <svg class="w-4 h-4 {{ $i <= $spinCharges ? 'text-wax' : 'text-ink-muted/30' }}" viewBox="0 0 18 22" aria-hidden="true">
-                                <path d="M9 1.5 C9 1.5 2.5 10 2.5 14.2 C2.5 17.8 5.4 20.5 9 20.5 C12.6 20.5 15.5 17.8 15.5 14.2 C15.5 10 9 1.5 9 1.5 Z" fill="currentColor"/>
-                            </svg>
-                        @endfor
-                        <span class="font-display text-xs font-bold text-ink tabular-nums ml-1">({{ $spinCharges }}/{{ $maxCharges }})</span>
+            <section class="volvelle-status-panel codex-panel w-full p-3 space-y-2" aria-label="La Roue du Destin">
+                <h1 class="sr-only">La Roue du Destin</h1>
+
+                {{-- Charges + Chrono Live --}}
+                <div class="codex-well px-3 py-1.5 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="font-display text-[11px] font-bold uppercase tracking-wider text-ink-sepia">Charges :</span>
+                        @if ($isAdmin)
+                            <span class="font-display font-bold text-xs text-brass-dark tabular-nums">∞ Illimité</span>
+                        @else
+                            <div class="flex items-center gap-0.5" aria-label="{{ $spinCharges }} sur {{ $maxCharges }} charges">
+                                @for ($i = 1; $i <= $maxCharges; $i++)
+                                    <svg class="w-3.5 h-3.5 {{ $i <= $spinCharges ? 'text-wax' : 'text-ink-muted/30' }}" viewBox="0 0 18 22" aria-hidden="true">
+                                        <path d="M9 1.5 C9 1.5 2.5 10 2.5 14.2 C2.5 17.8 5.4 20.5 9 20.5 C12.6 20.5 15.5 17.8 15.5 14.2 C15.5 10 9 1.5 9 1.5 Z" fill="currentColor"/>
+                                    </svg>
+                                @endfor
+                                <span class="font-display text-xs font-bold text-ink tabular-nums ml-1">({{ $spinCharges }}/{{ $maxCharges }})</span>
+                            </div>
+                        @endif
                     </div>
 
-                    @if ($spinCharges < $maxCharges)
+                    @if (! $isAdmin && $spinCharges < $maxCharges)
                         <div
                             wire:key="spin-timer-{{ $spinCharges }}-{{ $nextRegenSeconds }}"
                             x-data="{
@@ -210,42 +214,32 @@
                                     if (this.interval) clearInterval(this.interval);
                                 }
                             }"
-                            class="px-2 py-0.5 rounded-full bg-parchment-bright border border-brass-dark/40 font-display text-xs font-bold text-ink-sepia tabular-nums"
+                            class="px-2 py-0.5 rounded-full bg-parchment-bright border border-brass-dark/40 font-display text-[11px] font-bold text-ink-sepia tabular-nums"
                         >
                             +1 dans <strong x-text="formatTime()" class="text-ink">{{ sprintf('%02d:%02d', floor($nextRegenSeconds / 60), $nextRegenSeconds % 60) }}</strong>
                         </div>
                     @endif
-                @endif
-            </div>
-
-            {{-- Jauge de Chance (Pity 10/10) --}}
-            <div class="codex-well px-3.5 py-2 flex items-center gap-2.5">
-                <span class="font-display text-xs font-bold uppercase tracking-wider text-ink-sepia">Chance :</span>
-                <div class="w-20 h-2 rounded-full bg-ink-sepia/15 overflow-hidden border border-brass-dark/30">
-                    <div
-                        class="h-full rounded-full transition-all duration-500 {{ $pityCounter >= $pityMax ? 'bg-gradient-to-r from-brass-dark via-brass to-brass-light animate-pulse' : 'bg-gradient-to-r from-wax to-brass' }}"
-                        style="width: {{ min(100, ($pityCounter / $pityMax) * 100) }}%"
-                    ></div>
                 </div>
-                <span class="font-display text-xs font-bold text-brass-dark tabular-nums">{{ $pityCounter }}/{{ $pityMax }}</span>
-                @if ($pityCounter >= $pityMax)
-                    <span class="px-2 py-0.5 rounded-full bg-brass/25 border border-brass-dark/50 font-display text-[11px] font-bold text-brass-dark">
-                        ✦ SUPER SPIN
-                    </span>
-                @endif
-            </div>
-        </div>
-    </div>
 
-    {{-- Scène Principale : Volvelle 3 Anneaux (gauche) + Rituel & Carte Universelle (droite) --}}
-    <div
-        x-data="codexVolvelle()"
-        class="invocation-grid"
-    >
-        {{-- Colonne Gauche : Volvelle SVG 3 Anneaux + Sceau Central + Ticket d'Urgence --}}
-        <div class="volvelle-column">
-            <script type="application/json" x-ref="bootConfig" wire:ignore>@json($volvelleBootConfig)</script>
+                {{-- Jauge de Chance (Pity 10/10) --}}
+                <div class="codex-well px-3 py-1.5 flex items-center gap-2.5">
+                    <span class="font-display text-[11px] font-bold uppercase tracking-wider text-ink-sepia shrink-0">Chance :</span>
+                    <div class="flex-1 h-2 rounded-full bg-ink-sepia/15 overflow-hidden border border-brass-dark/30">
+                        <div
+                            class="h-full rounded-full transition-all duration-500 {{ $pityCounter >= $pityMax ? 'bg-gradient-to-r from-brass-dark via-brass to-brass-light animate-pulse' : 'bg-gradient-to-r from-wax to-brass' }}"
+                            style="width: {{ min(100, ($pityCounter / $pityMax) * 100) }}%"
+                        ></div>
+                    </div>
+                    <span class="font-display text-xs font-bold text-brass-dark tabular-nums shrink-0">{{ $pityCounter }}/{{ $pityMax }}</span>
+                    @if ($pityCounter >= $pityMax)
+                        <span class="px-2 py-0.5 rounded-full bg-brass/25 border border-brass-dark/50 font-display text-[10px] font-bold text-brass-dark shrink-0">
+                            ✦ SUPER SPIN
+                        </span>
+                    @endif
+                </div>
+            </section>
 
+            <div class="volvelle-wheel-wrap">
             <div class="volvelle-stage">
                 <svg class="volvelle-pointer" viewBox="0 0 32 40" aria-hidden="true">
                     <polygon points="16,38 3,6 16,13 29,6" fill="#C49A3A" stroke="#3B2A10" stroke-width="1.8"/>
@@ -349,6 +343,7 @@
                     @endif
                 </div>
             @endif
+            </div>
         </div>
 
         {{-- Colonne Droite : 3 Pilules Séquentielles + Scène de Révélation --}}
