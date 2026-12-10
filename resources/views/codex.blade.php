@@ -7,7 +7,6 @@
             </svg>
             <span>Le Codex</span>
         </h2>
-        <span class="codex-chapter-sub hidden sm:inline">Compendium des Sceaux</span>
     </x-slot>
 
     <livewire:codex />
