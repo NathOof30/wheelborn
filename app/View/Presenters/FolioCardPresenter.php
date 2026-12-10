@@ -167,7 +167,7 @@ final readonly class FolioCardPresenter
         $battles = $wins + $losses;
         $winrate = $battles > 0 ? (int) round(($wins / $battles) * 100) : null;
 
-        $resolved = PaperDollService::resolveLayers($raceId, $weaponId, $powerId, $rarityEnum->value);
+        $resolved = PaperDollService::resolveCardLayers($raceId, $weaponId, $powerId);
         $hasPortrait = ! empty($resolved['race']);
 
         $layers = $hasPortrait

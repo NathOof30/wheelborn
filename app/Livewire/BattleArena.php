@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Livewire;
 
 use App\Data\GameConfig;
-use App\Enums\Rarity;
 use App\Models\Character;
 use App\Models\User;
 use App\Services\ArenaService;
@@ -13,14 +12,22 @@ use App\Services\BattleHistoryService;
 use App\Services\EnergyManagerService;
 use App\View\Presenters\FolioCardPresenter;
 use DomainException;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
+use Livewire\WithoutUrlPagination;
+use Livewire\WithPagination;
 
 class BattleArena extends Component
 {
+    use WithoutUrlPagination, WithPagination;
+
+    #[Locked]
+    public int $modalPerPage = 12;
+
     public ?string $fighterId = null;
 
     public ?string $error = null;
@@ -64,7 +71,13 @@ class BattleArena extends Component
     public function mount(): void
     {
         $this->refreshTickets();
-        $this->fighterId = $this->fighters->first()?->id;
+        $initialFighterId = app(ArenaService::class)
+            ->availableFightersQuery(auth()->user())
+            ->orderByDesc('is_active_fighter')
+            ->orderByDesc('power_score')
+            ->value('id');
+
+        $this->fighterId = $initialFighterId !== null ? (string) $initialFighterId : null;
 
         if ($this->fighterId) {
             // Anti-triche F5 : restaurer l'adversaire en cours depuis la session s'il existe
@@ -78,44 +91,60 @@ class BattleArena extends Component
     }
 
     #[Computed]
-    public function fighters()
+    public function hasFighters(): bool
     {
-        return app(ArenaService::class)->availableFighters(auth()->user());
+        return $this->fighter !== null
+            || app(ArenaService::class)->availableFightersQuery(auth()->user())->exists();
     }
 
     #[Computed]
-    public function modalFighters()
+    public function modalFighters(): LengthAwarePaginator
     {
-        $collection = $this->fighters;
+        $query = app(ArenaService::class)->availableFightersQuery(auth()->user());
 
-        if (! empty($this->search)) {
-            $term = mb_strtolower(trim($this->search));
-            $collection = $collection->filter(function ($char) use ($term) {
-                return str_contains(mb_strtolower($char->name), $term)
-                    || str_contains(mb_strtolower($char->race_id), $term)
-                    || str_contains(mb_strtolower($char->weapon_id), $term)
-                    || str_contains(mb_strtolower($char->power_id), $term);
+        $term = trim($this->search);
+        if ($term !== '') {
+            $like = '%'.$term.'%';
+            $query->where(function ($q) use ($like): void {
+                $q->where('name', 'like', $like)
+                    ->orWhere('race_id', 'like', $like)
+                    ->orWhere('weapon_id', 'like', $like)
+                    ->orWhere('power_id', 'like', $like);
             });
         }
 
-        if (! empty($this->rarityFilter)) {
-            $collection = $collection->filter(function ($char) {
-                $val = $char->rarity instanceof Rarity ? $char->rarity->value : (string) $char->rarity;
-
-                return $val === $this->rarityFilter;
-            });
+        if ($this->rarityFilter !== '') {
+            $query->where('rarity', $this->rarityFilter);
         }
 
-        return match ($this->sortBy) {
-            'power_asc' => $collection->sortBy('power_score'),
-            'wins_desc' => $collection->sortByDesc('wins'),
-            'date_desc' => $collection->sortByDesc('created_at'),
-            default => $collection->sortByDesc('power_score'),
+        match ($this->sortBy) {
+            'power_asc' => $query->orderBy('power_score', 'asc')->orderBy('id', 'asc'),
+            'wins_desc' => $query->orderByDesc('wins')->orderByDesc('power_score')->orderBy('id', 'asc'),
+            'date_desc' => $query->orderByDesc('created_at')->orderBy('id', 'asc'),
+            default => $query->orderByDesc('power_score')->orderBy('id', 'asc'),
         };
+
+        return $query->paginate($this->modalPerPage, ['*'], 'fighterPage');
+    }
+
+    public function updatedSearch(): void
+    {
+        $this->resetPage('fighterPage');
+    }
+
+    public function updatedRarityFilter(): void
+    {
+        $this->resetPage('fighterPage');
+    }
+
+    public function updatedSortBy(): void
+    {
+        $this->resetPage('fighterPage');
     }
 
     public function openFighterModal(): void
     {
+        $this->resetPage('fighterPage');
         $this->showFighterModal = true;
     }
 
@@ -129,6 +158,7 @@ class BattleArena extends Component
         $this->search = '';
         $this->rarityFilter = '';
         $this->sortBy = 'power_desc';
+        $this->resetPage('fighterPage');
     }
 
     /**
@@ -208,7 +238,14 @@ class BattleArena extends Component
     #[Computed]
     public function fighter(): ?Character
     {
-        return $this->fighters->firstWhere('id', $this->fighterId);
+        if (! $this->fighterId) {
+            return null;
+        }
+
+        return app(ArenaService::class)
+            ->availableFightersQuery(auth()->user())
+            ->whereKey($this->fighterId)
+            ->first();
     }
 
     #[Computed]
@@ -345,13 +382,18 @@ class BattleArena extends Component
 
     public function selectFighter(string $characterId): void
     {
-        if (! $this->fighters->contains('id', $characterId)) {
+        $exists = app(ArenaService::class)
+            ->availableFightersQuery(auth()->user())
+            ->whereKey($characterId)
+            ->exists();
+
+        if (! $exists) {
             return;
         }
 
         $this->fighterId = $characterId;
         $this->showFighterModal = false;
-        unset($this->fighter);
+        unset($this->fighter, $this->hasFighters, $this->cards, $this->comparison);
 
         // L'adversaire dépend de la puissance de la carte choisie : on en cherche un nouveau
         session()->forget('arena_current_opponent');
@@ -360,6 +402,10 @@ class BattleArena extends Component
 
     public function newOpponent(): void
     {
+        if (! $this->fighter) {
+            return;
+        }
+
         $currentId = $this->opponent['id'] ?? null;
         $this->opponent = app(ArenaService::class)->findOpponent(auth()->user(), $this->fighter, $currentId);
         session(['arena_current_opponent' => $this->opponent]);
@@ -423,7 +469,7 @@ class BattleArena extends Component
             $outcome = app(ArenaService::class)->fightWithTicket($user, $this->fighter, $this->opponent);
         } catch (DomainException $e) {
             $this->error = $e->getMessage();
-            unset($this->fighters, $this->fighter);
+            unset($this->fighter, $this->hasFighters, $this->modalFighters, $this->cards, $this->comparison);
 
             return;
         }
@@ -442,7 +488,7 @@ class BattleArena extends Component
 
         // Le journal part directement à l'animation Alpine, inutile de le garder dans l'état du composant
         $this->result = collect($outcome)->except('log')->all();
-        unset($this->fighters);
+        unset($this->fighter, $this->hasFighters, $this->modalFighters, $this->cards, $this->comparison);
 
         // Les nouvelles stats (Élo, pièces) partent avec l'animation : elle ne les affichera dans le HUD
         // qu'à la fin du combat, pour ne pas dévoiler le résultat avant

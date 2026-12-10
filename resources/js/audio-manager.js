@@ -15,7 +15,7 @@ const STORAGE_KEY = 'wheelborn.sfx';
 /** Volume général : les sons Kenney sont enregistrés à pleine puissance, on les joue nettement en dessous. */
 const MASTER_VOLUME = 0.12;
 const MAX_VOICES = 4;
-const FORMATS = ['ogg', 'mp3'];
+const FORMATS = ['ogg'];
 
 /**
  * files : variantes tirées au hasard (évite la répétition), volume : relatif au volume général,
@@ -128,7 +128,6 @@ class AudioManager {
             this.master = this.context.createGain();
             this.master.gain.value = MASTER_VOLUME;
             this.master.connect(this.context.destination);
-            this.preloadAll();
         }
 
         if (this.context.state === 'suspended' && !document.hidden) {
@@ -142,7 +141,7 @@ class AudioManager {
         Object.values(SOUNDS).forEach(({ files }) => files.forEach((file) => this.load(file)));
     }
 
-    /** Décode un fichier une seule fois (OGG, puis MP3 en secours). Résout null si aucun format n'est lisible. */
+    /** Décode un fichier une seule fois (OGG). Résout null si le format n'est pas lisible. */
     load(file) {
         if (!this.buffers.has(file)) {
             this.buffers.set(file, this.decodeFirstReadable(file));

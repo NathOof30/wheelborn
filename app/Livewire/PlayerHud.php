@@ -38,15 +38,35 @@ class PlayerHud extends Component
 
     public function mount(): void
     {
-        $this->refreshStats();
+        $this->syncFromUser(refreshUser: false);
     }
 
     #[On('stats-updated')]
     public function refreshStats($coins = null, $spinCharges = null, $elo = null, $arenaTickets = null): void
     {
+        $this->syncFromUser(
+            refreshUser: true,
+            coins: $coins,
+            spinCharges: $spinCharges,
+            elo: $elo,
+            arenaTickets: $arenaTickets,
+        );
+    }
+
+    private function syncFromUser(
+        bool $refreshUser,
+        $coins = null,
+        $spinCharges = null,
+        $elo = null,
+        $arenaTickets = null,
+    ): void {
         $user = auth()->user();
         if (! $user) {
             return;
+        }
+
+        if ($refreshUser) {
+            $user->refresh();
         }
 
         if (! $user->isAdmin()) {
@@ -55,7 +75,6 @@ class PlayerHud extends Component
             $energy->regenArenaTickets($user);
         }
 
-        $user->refresh();
         $league = $user->getLeague();
 
         $this->isAdmin = $user->isAdmin();

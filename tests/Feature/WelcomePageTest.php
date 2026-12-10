@@ -13,7 +13,9 @@ use App\Models\User;
 use App\Services\CharacterGeneratorService;
 use App\View\Presenters\WelcomePagePresenter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
 
 class WelcomePageTest extends TestCase
@@ -216,5 +218,28 @@ class WelcomePageTest extends TestCase
             ->assertSee('Valérian Brise-Fer')
             ->assertSee('welcome-volvelle-data')
             ->assertDontSee('Forger mon destin');
+    }
+
+    public function test_welcome_presenter_cache_is_isolated_per_origin_host(): void
+    {
+        Cache::flush();
+        $presenter = app(WelcomePagePresenter::class);
+
+        try {
+            URL::forceRootUrl('http://localhost:8000');
+            URL::forceScheme('http');
+            $localData = $presenter->present();
+
+            URL::forceRootUrl('https://demo.trycloudflare.com');
+            URL::forceScheme('https');
+            $tunnelData = $presenter->present();
+        } finally {
+            URL::forceRootUrl(null);
+            URL::forceScheme(null);
+        }
+
+        $this->assertStringStartsWith('http://localhost:8000/', (string) $localData['heroCard']['layers']['race']);
+        $this->assertStringStartsWith('https://demo.trycloudflare.com/', (string) $tunnelData['heroCard']['layers']['race']);
+        $this->assertNotSame($localData['heroCard']['layers']['race'], $tunnelData['heroCard']['layers']['race']);
     }
 }

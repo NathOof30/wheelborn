@@ -16,6 +16,7 @@ use App\Models\Battle;
 use App\Models\Character;
 use App\Models\User;
 use DomainException;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -37,12 +38,18 @@ class ArenaService
         private EnergyManagerService $energy,
     ) {}
 
-    /** Combattants du joueur pouvant entrer dans l'arène. */
-    public function availableFighters(User $user): Collection
+    /** Requête de base des combattants du joueur pouvant entrer dans l'arène (sans tri imposé). */
+    public function availableFightersQuery(User $user): Builder
     {
         return Character::where('user_id', $user->id)
             ->where('pending_reveal', false)
-            ->whereNull('recycled_at')
+            ->whereNull('recycled_at');
+    }
+
+    /** Combattants du joueur pouvant entrer dans l'arène. */
+    public function availableFighters(User $user): Collection
+    {
+        return $this->availableFightersQuery($user)
             ->orderByDesc('is_active_fighter')
             ->orderByDesc('power_score')
             ->get();

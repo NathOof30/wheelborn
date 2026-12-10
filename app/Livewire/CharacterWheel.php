@@ -90,7 +90,7 @@ class CharacterWheel extends Component
 
     public function mount(): void
     {
-        $this->refreshState();
+        $this->syncState(refreshUser: false);
         $this->checkPendingReveal();
     }
 
@@ -145,9 +145,18 @@ class CharacterWheel extends Component
 
     public function refreshState(): void
     {
+        $this->syncState(refreshUser: true);
+    }
+
+    private function syncState(bool $refreshUser): void
+    {
         $user = auth()->user();
         if (! $user) {
             return;
+        }
+
+        if ($refreshUser) {
+            $user->refresh();
         }
 
         $this->isAdmin = $user->isAdmin();
@@ -163,8 +172,6 @@ class CharacterWheel extends Component
         } else {
             app(EnergyManagerService::class)->regenSpins($user);
         }
-
-        $user->refresh();
 
         $this->spinCharges = (int) $user->spin_charges;
         $this->maxCharges = $this->isAdmin ? 999 : 3;

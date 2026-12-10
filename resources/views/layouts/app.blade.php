@@ -21,8 +21,24 @@
     <body class="codex-body font-body antialiased min-h-screen flex flex-col">
         @include('layouts.navigation')
 
+        @php
+            $hudUser = auth()->user();
+            $hudSnapshot = $hudUser ? [
+                'coins' => (int) $hudUser->coins,
+                'elo' => (int) $hudUser->elo,
+                'spinCharges' => (int) $hudUser->spin_charges,
+                'arenaTickets' => (int) $hudUser->arena_tickets,
+                'leagueLabel' => $hudUser->getLeague()->label(),
+                'leagueIcon' => $hudUser->getLeague()->icon(),
+            ] : null;
+        @endphp
+
         <div class="codex-stage flex-1">
-            <main class="codex-shell" aria-label="Codex Wheelborn">
+            <main
+                class="codex-shell"
+                aria-label="Codex Wheelborn"
+                @if ($hudSnapshot) data-hud-snapshot="{{ json_encode($hudSnapshot, JSON_UNESCAPED_UNICODE) }}" @endif
+            >
                 <aside class="codex-spine" aria-hidden="true">
                     <span class="spine-band"></span>
                     <span class="spine-band"></span>

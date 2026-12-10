@@ -35,6 +35,7 @@
                         <x-glyph name="medal" class="mb-1 text-3xl sm:text-4xl" style="color: {{ $player['color'] }};" />
                         <a
                             href="{{ route('player.profile', $player['name']) }}"
+                            wire:navigate
                             class="font-display font-bold text-ink hover:text-wax transition text-xs sm:text-sm truncate max-w-full"
                             title="Voir le profil de {{ $player['name'] }}"
                         >
@@ -86,6 +87,7 @@
                         <div class="flex-1 flex items-center gap-2 min-w-0">
                             <a
                                 href="{{ route('player.profile', $player['name']) }}"
+                                wire:navigate
                                 class="font-display text-sm font-bold text-ink hover:text-wax transition truncate"
                                 title="Voir la fiche de {{ $player['name'] }}"
                             >
@@ -229,7 +231,7 @@
                         >
                             Fermer
                         </button>
-                        <a href="{{ $inspectedPlayer['profile_url'] }}" class="btn-brass btn-brass--sm">
+                        <a href="{{ $inspectedPlayer['profile_url'] }}" wire:navigate class="btn-brass btn-brass--sm">
                             <span>Voir la fiche de destinée</span>
                             <span>→</span>
                         </a>

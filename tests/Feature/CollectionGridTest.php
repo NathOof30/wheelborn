@@ -8,6 +8,7 @@ use App\Livewire\CollectionGrid;
 use App\Models\Character;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -997,5 +998,85 @@ class CollectionGridTest extends TestCase
             ->call('toggleOnlyFavorites')
             ->assertSee('Champion Favori')
             ->assertDontSee('Combattant Ordinaire');
+    }
+
+    public function test_collection_grid_executes_at_most_four_sql_queries_and_defers_batch_preview(): void
+    {
+        $user = User::factory()->create();
+
+        for ($i = 1; $i <= 15; $i++) {
+            Character::create([
+                'user_id' => $user->id,
+                'name' => "Héros {$i}",
+                'race_id' => 'human',
+                'weapon_id' => 'sword',
+                'power_id' => 'fire',
+                'power_tier' => PowerTier::Common,
+                'hp' => 100,
+                'max_hp' => 100,
+                'strength' => 50,
+                'speed' => 50,
+                'defense' => 50,
+                'power_score' => 50 + $i,
+                'rarity' => $i === 1 ? Rarity::Legendary : ($i <= 3 ? Rarity::Epic : ($i <= 6 ? Rarity::Rare : Rarity::Common)),
+                'recycle_value' => 80,
+                'is_locked' => $i <= 2,
+                'is_favorite' => $i === 1,
+                'pending_reveal' => false,
+            ]);
+        }
+
+        $this->actingAs($user);
+
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+
+        try {
+            $component = Livewire::test(CollectionGrid::class)
+                ->assertViewHas('totalCount', 15)
+                ->assertViewHas('filteredCount', 15)
+                ->assertViewHas('lockedCount', 2)
+                ->assertViewHas('favoriteCount', 1)
+                ->assertViewHas('maxPowerScore', 65)
+                ->assertViewHas('rarityCounts', [
+                    'legendary' => 1,
+                    'epic' => 2,
+                    'rare' => 3,
+                    'common' => 9,
+                ])
+                ->assertViewHas('batchPreview', fn (array $preview): bool => $preview['count'] === 0 && $preview['coins'] === 0);
+
+            $queries = DB::getQueryLog();
+        } finally {
+            DB::disableQueryLog();
+        }
+
+        $this->assertLessThanOrEqual(4, count($queries), 'CollectionGrid (modale fermée) ne doit pas dépasser 4 requêtes SQL.');
+
+        // Ouverture de la modale de recyclage en masse : batchPreview est alors évalué
+        $component->call('openBatchModal')
+            ->assertViewHas('batchPreview', fn (array $preview): bool => $preview['count'] === 9 && $preview['coins'] === 720);
+    }
+
+    public function test_collection_grid_executes_single_sql_query_for_empty_collection(): void
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user);
+
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+
+        try {
+            Livewire::test(CollectionGrid::class)
+                ->assertSee('Votre caserne est déserte !')
+                ->assertViewHas('totalCount', 0)
+                ->assertViewHas('filteredCount', 0);
+
+            $queries = DB::getQueryLog();
+        } finally {
+            DB::disableQueryLog();
+        }
+
+        $this->assertCount(1, $queries, 'Une collection vide ne doit exécuter qu\'une seule requête SQL.');
     }
 }

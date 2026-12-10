@@ -218,6 +218,11 @@ export const initCodexUi = () => {
 
     window.addEventListener('scroll', hideCodexTooltip, { passive: true });
     window.addEventListener('resize', hideCodexTooltip, { passive: true });
+    document.addEventListener('livewire:navigating', () => hideCodexTooltip());
+    document.addEventListener('livewire:navigated', () => {
+        hideCodexTooltip();
+        flippedKeys.clear();
+    });
 
     const hookLivewire = () => {
         if (!window.Livewire || typeof window.Livewire.hook !== 'function') return;

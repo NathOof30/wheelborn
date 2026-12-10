@@ -143,7 +143,7 @@
                     </p>
                 </div>
 
-                <a href="{{ route('collection') }}" class="btn-cartouche btn-cartouche--sm shrink-0">
+                <a href="{{ route('collection') }}" wire:navigate class="btn-cartouche btn-cartouche--sm shrink-0">
                     <span>Gérer ma collection</span>
                 </a>
             </div>
@@ -193,7 +193,7 @@
                                 <p class="font-body text-sm italic text-ink-muted max-w-[220px]">
                                     Placez un héros en favori depuis votre collection pour l'exposer ici.
                                 </p>
-                                <a href="{{ route('collection') }}" class="btn-brass btn-brass--sm mt-1">
+                                <a href="{{ route('collection') }}" wire:navigate class="btn-brass btn-brass--sm mt-1">
                                     Choisir un héros →
                                 </a>
                             </div>

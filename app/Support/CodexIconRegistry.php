@@ -63,6 +63,9 @@ final class CodexIconRegistry
     /** @var list<array{dir: string, prefix: string}> */
     private array $searchLocations;
 
+    /** @var array<string, ?array{format: string, relative: string}> */
+    private array $resolvedCache = [];
+
     public function __construct(
         ?string $primaryDirectory = null,
         string $primaryPrefix = 'images/codex/icons',
@@ -100,19 +103,34 @@ final class CodexIconRegistry
             ?? array_values(self::DEFAULT_ICONS[$category])[0];
 
         if ($safeId !== '') {
-            foreach ($this->searchLocations as $location) {
-                foreach (self::CUSTOM_EXTENSIONS as $ext) {
-                    $fullPath = $location['dir'].DIRECTORY_SEPARATOR.$category.DIRECTORY_SEPARATOR.$safeId.'.'.$ext;
-                    if (is_file($fullPath)) {
-                        return [
-                            'type' => 'image',
-                            'format' => $ext,
-                            'url' => asset("{$location['prefix']}/{$category}/{$safeId}.{$ext}"),
-                            'viewBox' => '0 0 48 48',
-                            'markup' => $fallbackMarkup,
-                        ];
+            $cacheKey = "{$category}:{$safeId}";
+
+            if (! array_key_exists($cacheKey, $this->resolvedCache)) {
+                $this->resolvedCache[$cacheKey] = null;
+
+                foreach ($this->searchLocations as $location) {
+                    foreach (self::CUSTOM_EXTENSIONS as $ext) {
+                        $fullPath = $location['dir'].DIRECTORY_SEPARATOR.$category.DIRECTORY_SEPARATOR.$safeId.'.'.$ext;
+                        if (is_file($fullPath)) {
+                            $this->resolvedCache[$cacheKey] = [
+                                'format' => $ext,
+                                'relative' => "{$location['prefix']}/{$category}/{$safeId}.{$ext}",
+                            ];
+                            break 2;
+                        }
                     }
                 }
+            }
+
+            $cached = $this->resolvedCache[$cacheKey];
+            if ($cached !== null) {
+                return [
+                    'type' => 'image',
+                    'format' => $cached['format'],
+                    'url' => asset($cached['relative']),
+                    'viewBox' => '0 0 48 48',
+                    'markup' => $fallbackMarkup,
+                ];
             }
         }
 

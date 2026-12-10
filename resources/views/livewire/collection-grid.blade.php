@@ -248,7 +248,7 @@
             <p class="text-base text-ink-sepia max-w-md">
                 Aucun combattant n'a encore été scellé dans votre grimoire. Tournez la Roue du Destin pour invoquer votre premier héros.
             </p>
-            <a href="{{ route('dashboard') }}" class="btn-brass mt-1">
+            <a href="{{ route('dashboard') }}" wire:navigate class="btn-brass mt-1">
                 Faire tourner la Roue du Destin
             </a>
         </div>

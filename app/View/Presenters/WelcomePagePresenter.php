@@ -15,6 +15,7 @@ use App\Services\CharacterGeneratorService;
 use App\Services\PaperDollService;
 use App\Support\CodexIconRegistry;
 use App\Support\CodexPlates;
+use Illuminate\Support\Facades\Cache;
 
 final readonly class WelcomePagePresenter
 {
@@ -49,6 +50,18 @@ final readonly class WelcomePagePresenter
      * @return array<string, mixed>
      */
     public function present(): array
+    {
+        return Cache::remember(
+            'welcome:present:v1:'.md5(url('/')),
+            3600,
+            fn (): array => $this->buildPresentation(),
+        );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function buildPresentation(): array
     {
         $heroCard = $this->buildShowcaseCard(
             id: 'welcome-vaelor',

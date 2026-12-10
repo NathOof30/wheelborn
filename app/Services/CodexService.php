@@ -6,11 +6,12 @@ use App\Data\PowerData;
 use App\Data\RaceData;
 use App\Data\SynergyData;
 use App\Data\WeaponData;
-use App\Models\Character;
 use App\Models\User;
 use App\Support\CodexIconRegistry;
 use App\Support\CodexPlates;
 use App\View\Presenters\FolioCardPresenter;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 /**
  * T5.4 : contenu du Codex (races, armes, pouvoirs, synergies) et ce que le joueur en a déjà découvert.
@@ -52,12 +53,31 @@ class CodexService
      */
     public function catalog(User $user): array
     {
+        $static = $this->staticCatalog();
         $discovered = $this->discoveries($user);
 
-        $races = $this->races($discovered['race']);
-        $weapons = $this->weapons($discovered['weapon']);
-        $powers = $this->powers($discovered['power']);
-        $synergies = $this->synergies($discovered['synergy']);
+        $races = array_map(
+            fn (array $entry): array => $entry + $this->seen($discovered['race'][$entry['id']] ?? 0),
+            $static['races'],
+        );
+        $weapons = array_map(
+            fn (array $entry): array => $entry + $this->seen($discovered['weapon'][$entry['id']] ?? 0),
+            $static['weapons'],
+        );
+        $powers = array_map(
+            fn (array $entry): array => $entry + $this->seen($discovered['power'][$entry['id']] ?? 0),
+            $static['powers'],
+        );
+        $synergies = [
+            'harmonious' => array_map(
+                fn (array $entry): array => $entry + ['is_found' => isset($discovered['synergy'][$entry['id']])],
+                $static['synergies']['harmonious'],
+            ),
+            'unstable' => array_map(
+                fn (array $entry): array => $entry + ['is_found' => isset($discovered['synergy'][$entry['id']])],
+                $static['synergies']['unstable'],
+            ),
+        ];
         $allSynergies = [...$synergies['harmonious'], ...$synergies['unstable']];
 
         return [
@@ -75,36 +95,76 @@ class CodexService
     }
 
     /**
+     * Partie statique du catalogue Codex (sans les compteurs propres au joueur), mise en cache par origine.
+     *
+     * @return array{races: list<array<string, mixed>>, weapons: list<array<string, mixed>>, powers: list<array<string, mixed>>, synergies: array{harmonious: list<array<string, mixed>>, unstable: list<array<string, mixed>>}}
+     */
+    private function staticCatalog(): array
+    {
+        return Cache::remember(
+            'codex:static:v1:'.md5(url('/')),
+            3600,
+            fn (): array => [
+                'races' => $this->races(),
+                'weapons' => $this->weapons(),
+                'powers' => $this->powers(),
+                'synergies' => $this->synergies(),
+            ],
+        );
+    }
+
+    /**
      * Nombre de cartes obtenues par race, arme et pouvoir, et synergies déjà apparues (cartes recyclées comprises).
      *
      * @return array{race: array<string, int>, weapon: array<string, int>, power: array<string, int>, synergy: array<string, true>}
      */
     private function discoveries(User $user): array
     {
-        $characters = Character::query()
+        $rows = DB::table('characters')
             ->where('user_id', $user->id)
-            ->get(['race_id', 'weapon_id', 'power_id', 'synergies_data']);
+            ->select(['race_id', 'weapon_id', 'power_id', 'synergies_data'])
+            ->get();
 
+        $raceCounts = [];
+        $weaponCounts = [];
+        $powerCounts = [];
         $synergies = [];
-        foreach ($characters as $character) {
-            foreach ($character->synergies_data ?? [] as $synergy) {
-                $synergies[$synergy['id'] ?? ''] = true;
+
+        foreach ($rows as $row) {
+            if ($row->race_id !== null) {
+                $raceCounts[$row->race_id] = ($raceCounts[$row->race_id] ?? 0) + 1;
+            }
+            if ($row->weapon_id !== null) {
+                $weaponCounts[$row->weapon_id] = ($weaponCounts[$row->weapon_id] ?? 0) + 1;
+            }
+            if ($row->power_id !== null) {
+                $powerCounts[$row->power_id] = ($powerCounts[$row->power_id] ?? 0) + 1;
+            }
+
+            if (is_string($row->synergies_data) && $row->synergies_data !== '' && $row->synergies_data !== '[]') {
+                $decoded = json_decode($row->synergies_data, true);
+                if (is_array($decoded)) {
+                    foreach ($decoded as $synergy) {
+                        if (isset($synergy['id']) && $synergy['id'] !== '') {
+                            $synergies[$synergy['id']] = true;
+                        }
+                    }
+                }
             }
         }
 
         return [
-            'race' => $characters->countBy('race_id')->all(),
-            'weapon' => $characters->countBy('weapon_id')->all(),
-            'power' => $characters->countBy('power_id')->all(),
+            'race' => $raceCounts,
+            'weapon' => $weaponCounts,
+            'power' => $powerCounts,
             'synergy' => $synergies,
         ];
     }
 
     /**
-     * @param  array<string, int>  $counts
      * @return list<array<string, mixed>>
      */
-    private function races(array $counts): array
+    private function races(): array
     {
         $totalWeight = array_sum(array_column(RaceData::all(), 'weight'));
 
@@ -119,15 +179,13 @@ class CodexService
                 ? $this->variableStatLines()
                 : $this->statLines($race['mods']),
             'frequency' => $this->percent($race['weight'] / $totalWeight),
-            ...$this->seen($counts[$race['id']] ?? 0),
         ], RaceData::all());
     }
 
     /**
-     * @param  array<string, int>  $counts
      * @return list<array<string, mixed>>
      */
-    private function weapons(array $counts): array
+    private function weapons(): array
     {
         $totalWeight = array_sum(array_column(WeaponData::all(), 'weight'));
 
@@ -140,17 +198,15 @@ class CodexService
             'text' => $weapon['passive_desc'],
             'lines' => $this->statLines($weapon['mods']),
             'frequency' => $this->percent($weapon['weight'] / $totalWeight),
-            ...$this->seen($counts[$weapon['id']] ?? 0),
         ], WeaponData::all());
     }
 
     /**
-     * @param  array<string, int>  $counts
      * @return list<array<string, mixed>>
      */
-    private function powers(array $counts): array
+    private function powers(): array
     {
-        return array_map(function (array $power) use ($counts): array {
+        return array_map(function (array $power): array {
             $pigment = FolioCardPresenter::powerPigment($power['id']);
 
             return [
@@ -163,16 +219,14 @@ class CodexService
                 'subtitle' => $power['effect']['label'] ?? '',
                 'text' => $power['description'],
                 'lines' => $this->effectLines($power['effect']),
-                ...$this->seen($counts[$power['id']] ?? 0),
             ];
         }, PowerData::all());
     }
 
     /**
-     * @param  array<string, true>  $found
      * @return array{harmonious: list<array<string, mixed>>, unstable: list<array<string, mixed>>}
      */
-    private function synergies(array $found): array
+    private function synergies(): array
     {
         $entries = array_map(fn (array $synergy): array => [
             'id' => $synergy['id'],
@@ -180,7 +234,6 @@ class CodexService
             'text' => preg_replace('/^INSTABLE\s*:\s*/u', '', $synergy['description']),
             'formula' => $this->formula($synergy['requires']),
             'is_unstable' => $synergy['is_unstable'],
-            'is_found' => isset($found[$synergy['id']]),
         ], SynergyData::catalog());
 
         return [

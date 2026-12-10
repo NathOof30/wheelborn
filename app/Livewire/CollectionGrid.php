@@ -384,18 +384,48 @@ class CollectionGrid extends Component
             ->where('pending_reveal', false)
             ->whereNull('recycled_at');
 
-        // Statistiques globales de collection pour les badges du HUD
-        $totalCount = (clone $baseQuery)->count();
-        $lockedCount = (clone $baseQuery)->where('is_locked', true)->count();
-        $favoriteCount = (clone $baseQuery)->where('is_favorite', true)->count();
-        $maxPowerScore = (clone $baseQuery)->max('power_score') ?? 0;
+        // Statistiques globales de collection en une seule requête d'agrégation
+        $stats = (clone $baseQuery)
+            ->toBase()
+            ->selectRaw("
+                COUNT(*) as total_count,
+                COALESCE(SUM(CASE WHEN is_locked THEN 1 ELSE 0 END), 0) as locked_count,
+                COALESCE(SUM(CASE WHEN is_favorite THEN 1 ELSE 0 END), 0) as favorite_count,
+                COALESCE(MAX(power_score), 0) as max_power_score,
+                COALESCE(SUM(CASE WHEN rarity = 'legendary' THEN 1 ELSE 0 END), 0) as legendary_count,
+                COALESCE(SUM(CASE WHEN rarity = 'epic' THEN 1 ELSE 0 END), 0) as epic_count,
+                COALESCE(SUM(CASE WHEN rarity = 'rare' THEN 1 ELSE 0 END), 0) as rare_count,
+                COALESCE(SUM(CASE WHEN rarity = 'common' THEN 1 ELSE 0 END), 0) as common_count
+            ")
+            ->first();
+
+        $totalCount = (int) ($stats->total_count ?? 0);
+        $lockedCount = (int) ($stats->locked_count ?? 0);
+        $favoriteCount = (int) ($stats->favorite_count ?? 0);
+        $maxPowerScore = (int) ($stats->max_power_score ?? 0);
 
         $rarityCounts = [
-            'legendary' => (clone $baseQuery)->where('rarity', 'legendary')->count(),
-            'epic' => (clone $baseQuery)->where('rarity', 'epic')->count(),
-            'rare' => (clone $baseQuery)->where('rarity', 'rare')->count(),
-            'common' => (clone $baseQuery)->where('rarity', 'common')->count(),
+            'legendary' => (int) ($stats->legendary_count ?? 0),
+            'epic' => (int) ($stats->epic_count ?? 0),
+            'rare' => (int) ($stats->rare_count ?? 0),
+            'common' => (int) ($stats->common_count ?? 0),
         ];
+
+        if ($totalCount === 0) {
+            return view('livewire.collection-grid', [
+                'characters' => collect(),
+                'totalCount' => 0,
+                'filteredCount' => 0,
+                'lockedCount' => 0,
+                'favoriteCount' => 0,
+                'rarityCounts' => $rarityCounts,
+                'maxPowerScore' => 0,
+                'races' => RaceData::all(),
+                'weapons' => WeaponData::all(),
+                'rarities' => Rarity::cases(),
+                'batchPreview' => ['count' => 0, 'coins' => 0, 'characters' => collect()],
+            ]);
+        }
 
         // Construction de la requête filtrée de la grille
         $filteredQuery = (clone $baseQuery);
@@ -432,8 +462,6 @@ class CollectionGrid extends Component
             $filteredQuery->where('is_favorite', true);
         }
 
-        $filteredCount = (clone $filteredQuery)->count();
-
         // Application du tri dynamique
         switch ($this->sortBy) {
             case 'power_asc':
@@ -463,8 +491,11 @@ class CollectionGrid extends Component
         }
 
         $characters = $filteredQuery->paginate($this->perPage);
+        $filteredCount = $characters->total();
 
-        $batchPreview = app(RecycleService::class)->getBatchRecyclePreview($user, $this->getBatchCriteria());
+        $batchPreview = $this->showBatchModal
+            ? app(RecycleService::class)->getBatchRecyclePreview($user, $this->getBatchCriteria())
+            : ['count' => 0, 'coins' => 0, 'characters' => collect()];
 
         return view('livewire.collection-grid', [
             'characters' => $characters,

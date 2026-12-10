@@ -6,7 +6,17 @@
         spinCharges: {{ (int) $spinCharges }},
         arenaTickets: {{ (int) $arenaTickets }},
         maxTickets: {{ (int) $maxTickets }},
+        leagueLabel: @js($leagueLabel),
+        leagueIcon: @js($leagueIcon),
         bumpCoins: false,
+        init() {
+            this.$watch('$wire.leagueLabel', (value) => {
+                if (value) this.leagueLabel = value;
+            });
+            this.$watch('$wire.leagueIcon', (value) => {
+                if (value) this.leagueIcon = value;
+            });
+        },
         formatNumber(n) {
             return new Intl.NumberFormat('fr-FR').format(n);
         },
@@ -22,9 +32,35 @@
             if (data.elo !== undefined) this.elo = data.elo;
             if (data.spinCharges !== undefined) this.spinCharges = data.spinCharges;
             if (data.arenaTickets !== undefined) this.arenaTickets = data.arenaTickets;
+        },
+        syncFromSnapshot() {
+            const raw = document.querySelector('main[data-hud-snapshot]')?.getAttribute('data-hud-snapshot');
+            if (!raw) return;
+            try {
+                const snap = JSON.parse(raw);
+                if (snap.coins !== undefined) this.coins = snap.coins;
+                if (snap.elo !== undefined) this.elo = snap.elo;
+                if (snap.spinCharges !== undefined) this.spinCharges = snap.spinCharges;
+                if (snap.arenaTickets !== undefined) this.arenaTickets = snap.arenaTickets;
+
+                const currentIcon = this.$wire?.leagueIcon ?? this.leagueIcon;
+                const currentLabel = this.$wire?.leagueLabel ?? this.leagueLabel;
+                const leagueChanged = (snap.leagueIcon !== undefined && snap.leagueIcon !== currentIcon)
+                    || (snap.leagueLabel !== undefined && snap.leagueLabel !== currentLabel);
+
+                if (snap.leagueIcon !== undefined) this.leagueIcon = snap.leagueIcon;
+                if (snap.leagueLabel !== undefined) this.leagueLabel = snap.leagueLabel;
+
+                if (leagueChanged && this.$wire) {
+                    this.$wire.refreshStats();
+                }
+            } catch (_e) {
+                // Ignore malformed snapshot
+            }
         }
     }"
     @stats-updated.window="updateStats($event.detail)"
+    x-on:livewire:navigated.window="syncFromSnapshot()"
     class="codex-hud tabular-nums"
     aria-label="Ressources du joueur"
 >
@@ -43,7 +79,7 @@
 
     <span class="hud-chip--sep" aria-hidden="true"></span>
 
-    <div class="hud-chip" title="{{ $leagueLabel }} · {{ $elo }} Élo">
+    <div class="hud-chip" :title="leagueLabel + ' · ' + elo + ' Élo'" title="{{ $leagueLabel }} · {{ $elo }} Élo">
         <x-glyph :name="$leagueIcon" />
         <span x-text="elo">{{ $elo }}</span>
     </div>

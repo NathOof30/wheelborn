@@ -3,9 +3,9 @@
     x-on:battle-started.window="play($event.detail)"
     x-on:battle-reset.window="reset()"
     class="space-y-6"
-    @if (! $isAdmin && $arenaTickets < $maxTickets) wire:poll.15s="refreshTickets" @endif
+    @if (! $isAdmin && $arenaTickets < $maxTickets && ! $showFighterModal && ! $showOpponentModal) wire:poll.15s="refreshTickets" @endif
 >
-    @if ($this->fighters->isEmpty())
+    @if (! $this->hasFighters)
         <div class="codex-panel codex-panel--framed max-w-xl mx-auto p-8 sm:p-10 text-center space-y-5 my-6">
             <div class="mx-auto w-16 h-16 rounded-full flex items-center justify-center bg-parchment-shade/80 border-2 border-brass-dark/40 text-wax">
                 <svg class="w-8 h-8" viewBox="0 0 24 24" aria-hidden="true">
@@ -19,7 +19,7 @@
                 </p>
             </div>
             <div>
-                <a href="{{ route('dashboard') }}" class="btn-wax">
+                <a href="{{ route('dashboard') }}" wire:navigate class="btn-wax">
                     <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
                         <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/>
                         <circle cx="12" cy="12" r="3" fill="currentColor"/>
@@ -75,7 +75,7 @@
                                     this.interval = setInterval(() => {
                                         if (this.remaining > 0) {
                                             this.remaining--;
-                                        } else {
+                                        } else if (! $wire.showFighterModal && ! $wire.showOpponentModal) {
                                             clearInterval(this.interval);
                                             this.interval = null;
                                             $wire.call('refreshTickets');
@@ -118,6 +118,20 @@
 
         <div class="duel-workbench">
             <div class="duel-workbench-grid" :class="shakeClass">
+                @if (! isset($this->cards['challenger']))
+                    <div class="duel-slot flex flex-col items-center justify-center p-6 text-center codex-panel space-y-4">
+                        <p class="font-display text-sm font-bold text-ink">Ce combattant n'est plus disponible</p>
+                        <p class="font-body text-sm text-ink-sepia">Choisissez un autre héros de votre caserne pour poursuivre le duel.</p>
+                        <button
+                            type="button"
+                            wire:click="openFighterModal"
+                            class="btn-brass btn-brass--sm"
+                        >
+                            Choisir un combattant
+                        </button>
+                    </div>
+                @endif
+
                 @foreach ($this->cards as $side => $card)
                     @if ($side === 'opponent')
                         <div class="flex flex-col items-center justify-center py-1 select-none">
@@ -250,7 +264,7 @@
                         type="button"
                         wire:click="fight"
                         wire:loading.attr="disabled"
-                        @disabled(! $isAdmin && $arenaTickets === 0)
+                        @disabled((! $isAdmin && $arenaTickets === 0) || ! $this->fighter)
                         class="btn-wax w-full sm:w-auto sm:min-w-[280px] py-3 text-base"
                     >
                         <span wire:loading.remove wire:target="fight" class="inline-flex items-center gap-2">
@@ -648,6 +662,12 @@
                             </div>
                         @endif
                     </div>
+
+                    @if ($this->modalFighters->hasPages())
+                        <div class="px-4 sm:px-5 py-3 border-t border-parchment-border bg-parchment-shade/40">
+                            {{ $this->modalFighters->links('vendor.pagination.codex') }}
+                        </div>
+                    @endif
                 </div>
             </div>
         @endif
@@ -751,7 +771,7 @@
                                 Fermer
                             </button>
                             @if (! empty($inspectedRival['profile_url']))
-                                <a href="{{ $inspectedRival['profile_url'] }}" class="btn-brass btn-brass--sm">
+                                <a href="{{ $inspectedRival['profile_url'] }}" wire:navigate class="btn-brass btn-brass--sm">
                                     <span>Voir le profil complet</span>
                                     <span>→</span>
                                 </a>

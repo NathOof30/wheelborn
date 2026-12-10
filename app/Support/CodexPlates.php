@@ -32,6 +32,9 @@ class CodexPlates
 
     private const POWER_DEFAULT_WEAPON = 'hammer';
 
+    /** @var array<string, bool> */
+    private array $existsCache = [];
+
     /**
      * Toutes les planches à produire : catégorie/id => image source (relative à public/images).
      *
@@ -63,7 +66,11 @@ class CodexPlates
     {
         $relative = self::DIRECTORY."/{$category}/{$id}.webp";
 
-        return is_file(public_path($relative)) ? asset($relative) : null;
+        if (! array_key_exists($relative, $this->existsCache)) {
+            $this->existsCache[$relative] = is_file(public_path($relative));
+        }
+
+        return $this->existsCache[$relative] ? asset($relative) : null;
     }
 
     /**
@@ -106,6 +113,7 @@ class CodexPlates
             mkdir(dirname($targetPath), 0755, true);
         }
         imagewebp($plate, $targetPath, 90);
+        $this->existsCache = [];
 
         return ['width' => $targetWidth, 'height' => $targetHeight];
     }

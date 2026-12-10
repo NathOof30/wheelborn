@@ -88,16 +88,16 @@
         </div>
 
         <div class="pt-4 border-t border-parchment-border/60 flex flex-wrap items-center justify-between gap-3">
-            <a href="{{ route('leaderboard') }}" class="btn-cartouche btn-cartouche--sm">
+            <a href="{{ route('leaderboard') }}" wire:navigate class="btn-cartouche btn-cartouche--sm">
                 <span>← Retour au Classement</span>
             </a>
 
             @if ($isOwnProfile)
-                <a href="{{ route('profile.edit') }}" class="btn-brass btn-brass--sm">
+                <a href="{{ route('profile.edit') }}" wire:navigate class="btn-brass btn-brass--sm">
                     <span>Gérer mon Profil &amp; Paramètres</span>
                 </a>
             @else
-                <a href="{{ route('arena') }}" class="btn-wax btn-wax--sm">
+                <a href="{{ route('arena') }}" wire:navigate class="btn-wax btn-wax--sm">
                     <span>Rejoindre l'Arène</span>
                 </a>
             @endif

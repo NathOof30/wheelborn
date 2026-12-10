@@ -50,6 +50,7 @@ export default () => ({
     destroy() {
         clearInterval(this.timer);
         this.clearImpacts();
+        this.pendingStats = null;
     },
 
     play({ log, stats, replay = false }) {

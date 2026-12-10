@@ -4,6 +4,14 @@ namespace App\Services;
 
 class PaperDollService
 {
+    /** @var array<string, ?string> */
+    private static array $assetCache = [];
+
+    public static function clearCache(): void
+    {
+        self::$assetCache = [];
+    }
+
     /**
      * Alias entre les identifiants en base de données et les noms de fichiers possibles.
      */
@@ -54,9 +62,11 @@ class PaperDollService
      */
     public static function getRaceAsset(?string $raceId): ?string
     {
-        if (!$raceId)
+        if (! $raceId) {
             return null;
+        }
         $candidates = self::getNormalizedCandidates(strtolower($raceId), self::$raceAliases);
+
         return self::findFirstAsset('characters/races', $candidates);
     }
 
@@ -65,9 +75,11 @@ class PaperDollService
      */
     public static function getWeaponAsset(?string $weaponId): ?string
     {
-        if (!$weaponId)
+        if (! $weaponId) {
             return null;
+        }
         $candidates = self::getNormalizedCandidates(strtolower($weaponId), self::$weaponAliases);
+
         return self::findFirstAsset('characters/weapons', $candidates);
     }
 
@@ -76,9 +88,11 @@ class PaperDollService
      */
     public static function getPowerAsset(?string $powerId): ?string
     {
-        if (!$powerId)
+        if (! $powerId) {
             return null;
+        }
         $candidates = self::getNormalizedCandidates(strtolower($powerId), self::$powerAliases);
+
         return self::findFirstAsset('characters/elements', $candidates);
     }
 
@@ -87,9 +101,11 @@ class PaperDollService
      */
     public static function getBackgroundAsset(?string $rarity): ?string
     {
-        if (!$rarity)
+        if (! $rarity) {
             return null;
+        }
         $key = strtolower($rarity);
+
         return self::findFirstAsset('characters/backgrounds', [$key]);
     }
 
@@ -100,11 +116,20 @@ class PaperDollService
      */
     public static function getAuraAsset(?string $weaponId, ?string $powerId): ?string
     {
-        if (!$weaponId || !$powerId)
+        if (! $weaponId || ! $powerId) {
             return null;
+        }
 
-        $weaponCandidates = self::getNormalizedCandidates(strtolower($weaponId), self::$weaponAliases);
-        $powerCandidates = self::getNormalizedCandidates(strtolower($powerId), self::$powerAliases);
+        $weaponKey = strtolower($weaponId);
+        $powerKey = strtolower($powerId);
+        $cacheKey = "aura:{$weaponKey}:{$powerKey}";
+
+        if (array_key_exists($cacheKey, self::$assetCache)) {
+            return self::$assetCache[$cacheKey];
+        }
+
+        $weaponCandidates = self::getNormalizedCandidates($weaponKey, self::$weaponAliases);
+        $powerCandidates = self::getNormalizedCandidates($powerKey, self::$powerAliases);
 
         $extensions = ['webp', 'png', 'svg', 'jpg'];
 
@@ -124,7 +149,7 @@ class PaperDollService
                         foreach ($extensions as $ext) {
                             $relative = "images/{$dir}/{$fileName}.{$ext}";
                             if (file_exists(public_path($relative))) {
-                                return $relative;
+                                return self::$assetCache[$cacheKey] = $relative;
                             }
                         }
                     }
@@ -132,7 +157,7 @@ class PaperDollService
             }
         }
 
-        return null;
+        return self::$assetCache[$cacheKey] = null;
     }
 
     /**
@@ -164,11 +189,12 @@ class PaperDollService
      */
     public static function isInvisibilityPower(?string $powerId): bool
     {
-        if (!$powerId) {
+        if (! $powerId) {
             return false;
         }
 
         $candidates = self::getNormalizedCandidates('invisibility', self::$powerAliases);
+
         return in_array(strtolower($powerId), $candidates, true);
     }
 
@@ -225,19 +251,48 @@ class PaperDollService
     }
 
     /**
+     * Retourne uniquement les calques utilisés par les cartes Folio (race, arme, aura)
+     * sans sonder les dossiers vides de fond ou de pouvoir.
+     *
+     * @return array{race: ?string, weapon: ?string, aura: ?string}
+     */
+    public static function resolveCardLayers(string $raceId, string $weaponId, string $powerId): array
+    {
+        $aura = self::getAuraAsset($weaponId, $powerId);
+        $weapon = self::getWeaponAsset($weaponId);
+
+        if ($aura && self::isInvisibilityAura($powerId, $aura)) {
+            $weapon = null;
+        }
+
+        return [
+            'race' => self::getRaceAsset($raceId),
+            'weapon' => $weapon,
+            'aura' => $aura,
+        ];
+    }
+
+    /**
      * Recherche le premier fichier correspondant sur le disque dans public/images/...
      */
     protected static function findFirstAsset(string $subDir, array $names): ?string
     {
+        $cacheKey = "asset:{$subDir}:".implode(',', $names);
+
+        if (array_key_exists($cacheKey, self::$assetCache)) {
+            return self::$assetCache[$cacheKey];
+        }
+
         $extensions = ['webp', 'png', 'svg', 'jpg'];
         foreach ($names as $name) {
             foreach ($extensions as $ext) {
                 $relative = "images/{$subDir}/{$name}.{$ext}";
                 if (file_exists(public_path($relative))) {
-                    return $relative;
+                    return self::$assetCache[$cacheKey] = $relative;
                 }
             }
         }
-        return null;
+
+        return self::$assetCache[$cacheKey] = null;
     }
 }

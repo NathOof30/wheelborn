@@ -1,11 +1,12 @@
 <header x-data="{ open: false }" class="codex-navbar" role="banner">
     <div class="codex-navbar-inner flex-wrap xl:flex-nowrap py-2 xl:py-0">
         {{-- Marque --}}
-        <x-codex-brand :href="route('dashboard')" ariaLabel="Wheelborn — Tirage" />
+        <x-codex-brand :href="route('dashboard')" wire:navigate ariaLabel="Wheelborn — Tirage" />
 
         {{-- Navigation Desktop (5 chapitres officiels) --}}
         <nav class="codex-nav hidden md:flex" aria-label="Navigation principale">
             <a href="{{ route('dashboard') }}"
+               wire:navigate
                class="codex-nav-link {{ request()->routeIs('dashboard') ? 'is-active' : '' }}"
                @if (request()->routeIs('dashboard')) aria-current="page" @endif>
                 <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -17,6 +18,7 @@
             </a>
 
             <a href="{{ route('collection') }}"
+               wire:navigate
                class="codex-nav-link {{ request()->routeIs('collection') ? 'is-active' : '' }}"
                @if (request()->routeIs('collection')) aria-current="page" @endif>
                 <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -27,6 +29,7 @@
             </a>
 
             <a href="{{ route('arena') }}"
+               wire:navigate
                class="codex-nav-link {{ request()->routeIs('arena') ? 'is-active' : '' }}"
                @if (request()->routeIs('arena')) aria-current="page" @endif>
                 <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -36,6 +39,7 @@
             </a>
 
             <a href="{{ route('leaderboard') }}"
+               wire:navigate
                class="codex-nav-link {{ request()->routeIs('leaderboard') ? 'is-active' : '' }}"
                @if (request()->routeIs('leaderboard')) aria-current="page" @endif>
                 <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -46,6 +50,7 @@
             </a>
 
             <a href="{{ route('workshop') }}"
+               wire:navigate
                class="codex-nav-link {{ request()->routeIs('workshop') ? 'is-active' : '' }}"
                @if (request()->routeIs('workshop')) aria-current="page" @endif>
                 <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -56,6 +61,7 @@
             </a>
 
             <a href="{{ route('codex') }}"
+               wire:navigate
                class="codex-nav-link {{ request()->routeIs('codex') ? 'is-active' : '' }}"
                @if (request()->routeIs('codex')) aria-current="page" @endif>
                 <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.9"/><polygon points="12,4.5 14,10 19.5,12 14,14 12,19.5 10,14 4.5,12 10,10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
@@ -65,7 +71,9 @@
 
         {{-- HUD Unique (inline sur desktop >= 1024px, centré en seconde ligne sur tablette & mobile) --}}
         <div class="codex-hud-slot xl:ml-auto">
-            <livewire:player-hud />
+            @persist('player-hud')
+                <livewire:player-hud />
+            @endpersist
         </div>
 
         {{-- Compte Desktop & Hamburger Mobile --}}
@@ -109,7 +117,7 @@
                     </x-slot>
 
                     <x-slot name="content">
-                        <x-dropdown-link :href="route('profile.edit')" class="font-display font-bold text-ink hover:bg-parchment-shade/60">
+                        <x-dropdown-link :href="route('profile.edit')" wire:navigate class="font-display font-bold text-ink hover:bg-parchment-shade/60">
                             {{ __('Profil') }}
                         </x-dropdown-link>
 
@@ -144,27 +152,27 @@
     {{-- Tiroir Mobile --}}
     <div x-show="open" x-cloak class="md:hidden border-t border-brass-dark/60 bg-leather-dark/95 px-4 py-3 space-y-2">
         <div class="grid grid-cols-3 gap-1.5">
-            <a href="{{ route('dashboard') }}" class="codex-nav-link flex-col gap-1 px-1 py-2 text-center text-xs {{ request()->routeIs('dashboard') ? 'is-active' : '' }}">
+            <a href="{{ route('dashboard') }}" wire:navigate class="codex-nav-link flex-col gap-1 px-1 py-2 text-center text-xs {{ request()->routeIs('dashboard') ? 'is-active' : '' }}">
                 <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
                 <span>Tirage</span>
             </a>
-            <a href="{{ route('collection') }}" class="codex-nav-link flex-col gap-1 px-1 py-2 text-center text-xs {{ request()->routeIs('collection') ? 'is-active' : '' }}">
+            <a href="{{ route('collection') }}" wire:navigate class="codex-nav-link flex-col gap-1 px-1 py-2 text-center text-xs {{ request()->routeIs('collection') ? 'is-active' : '' }}">
                 <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5 C7 4.5 10 5 12 6.5 C14 5 17 4.5 20 5.5 V18.5 C17 17.5 14 18 12 19.5 C10 18 7 17.5 4 18.5 Z" fill="none" stroke="currentColor" stroke-width="1.9"/></svg>
                 <span>Héros</span>
             </a>
-            <a href="{{ route('arena') }}" class="codex-nav-link flex-col gap-1 px-1 py-2 text-center text-xs {{ request()->routeIs('arena') ? 'is-active' : '' }}">
+            <a href="{{ route('arena') }}" wire:navigate class="codex-nav-link flex-col gap-1 px-1 py-2 text-center text-xs {{ request()->routeIs('arena') ? 'is-active' : '' }}">
                 <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 L18 6 M14 5 H19 V10 M5 5 L19 19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
                 <span>Arène</span>
             </a>
-            <a href="{{ route('leaderboard') }}" class="codex-nav-link flex-col gap-1 px-1 py-2 text-center text-xs {{ request()->routeIs('leaderboard') ? 'is-active' : '' }}">
+            <a href="{{ route('leaderboard') }}" wire:navigate class="codex-nav-link flex-col gap-1 px-1 py-2 text-center text-xs {{ request()->routeIs('leaderboard') ? 'is-active' : '' }}">
                 <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17 L6 8 L10 12 L12 6 L14 12 L18 8 L20 17 Z" fill="none" stroke="currentColor" stroke-width="1.9"/></svg>
                 <span>Rang</span>
             </a>
-            <a href="{{ route('workshop') }}" class="codex-nav-link flex-col gap-1 px-1 py-2 text-center text-xs {{ request()->routeIs('workshop') ? 'is-active' : '' }}">
+            <a href="{{ route('workshop') }}" wire:navigate class="codex-nav-link flex-col gap-1 px-1 py-2 text-center text-xs {{ request()->routeIs('workshop') ? 'is-active' : '' }}">
                 <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10 H17 L20 13 H15 L17 19 H7 L9 13 H4 Z" fill="none" stroke="currentColor" stroke-width="1.9"/></svg>
                 <span>Atelier</span>
             </a>
-            <a href="{{ route('codex') }}" class="codex-nav-link flex-col gap-1 px-1 py-2 text-center text-xs {{ request()->routeIs('codex') ? 'is-active' : '' }}">
+            <a href="{{ route('codex') }}" wire:navigate class="codex-nav-link flex-col gap-1 px-1 py-2 text-center text-xs {{ request()->routeIs('codex') ? 'is-active' : '' }}">
                 <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.9"/><polygon points="12,4.5 14,10 19.5,12 14,14 12,19.5 10,14 4.5,12 10,10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
                 <span>Codex</span>
             </a>
@@ -176,7 +184,7 @@
                 <div class="text-xs text-[#C7B28E] truncate">{{ Auth::user()->email }}</div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
-                <a href="{{ route('profile.edit') }}" class="px-3 py-1.5 rounded border border-brass/50 text-xs font-display font-bold text-[#F5E6C4] hover:bg-brass/20">
+                <a href="{{ route('profile.edit') }}" wire:navigate class="px-3 py-1.5 rounded border border-brass/50 text-xs font-display font-bold text-[#F5E6C4] hover:bg-brass/20">
                     {{ __('Profil') }}
                 </a>
                 <form method="POST" action="{{ route('logout') }}">

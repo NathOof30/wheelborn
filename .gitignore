@@ -12,6 +12,8 @@
 # --- Base de données SQLite ---
 /database/*.sqlite
 /database/*.sqlite-journal
+/database/*.sqlite-wal
+/database/*.sqlite-shm
 
 # --- Cache et logs ---
 *.log

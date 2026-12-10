@@ -103,7 +103,28 @@ class EnergyManagerService
 
     private function regen(User $user, array $pool): void
     {
-        ['stock' => $stock, 'timer' => $timer] = $pool;
+        ['stock' => $stock, 'timer' => $timer, 'max' => $max, 'interval' => $interval] = $pool;
+
+        if ($user->isAdmin() && (int) $user->{$stock} >= self::ADMIN_UNLIMITED) {
+            return;
+        }
+
+        if (! $user->isAdmin()) {
+            $currentStock = (int) $user->{$stock};
+            $currentTimer = $user->{$timer};
+
+            if ($currentStock >= $max && $currentTimer === null) {
+                return;
+            }
+
+            if (
+                $currentStock < $max
+                && $currentTimer !== null
+                && max(0, (int) (now()->timestamp - Carbon::parse($currentTimer)->timestamp)) < $interval
+            ) {
+                return;
+            }
+        }
 
         $lockedUser = DB::transaction(function () use ($user, $pool): User {
             $locked = User::whereKey($user->id)->lockForUpdate()->firstOrFail();

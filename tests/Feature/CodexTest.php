@@ -7,6 +7,8 @@ use App\Models\User;
 use App\Services\CharacterGeneratorService;
 use App\Services\CodexService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\URL;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -104,5 +106,37 @@ class CodexTest extends TestCase
         $this->assertCount(12, $catalog['synergies']['harmonious']);
         $this->assertCount(4, $catalog['synergies']['unstable']);
         $this->assertTrue(collect($catalog['synergies']['unstable'])->every('is_unstable'));
+    }
+
+    public function test_codex_static_cache_is_isolated_per_origin_host_and_keeps_user_discoveries_separate(): void
+    {
+        Cache::flush();
+
+        $playerA = User::factory()->create();
+        $playerB = User::factory()->create();
+        app(CharacterGeneratorService::class)->generateCustom($playerA, 'vampire', 'grimoire', 'teleportation');
+
+        $service = app(CodexService::class);
+
+        try {
+            URL::forceRootUrl('http://localhost:8000');
+            URL::forceScheme('http');
+            $localCatalog = $service->catalog($playerA);
+
+            URL::forceRootUrl('https://demo.trycloudflare.com');
+            URL::forceScheme('https');
+            $tunnelCatalog = $service->catalog($playerB);
+        } finally {
+            URL::forceRootUrl(null);
+            URL::forceScheme(null);
+        }
+
+        $localVampire = collect($localCatalog['races'])->firstWhere('id', 'vampire');
+        $tunnelVampire = collect($tunnelCatalog['races'])->firstWhere('id', 'vampire');
+
+        $this->assertStringStartsWith('http://localhost:8000/', (string) $localVampire['plate']);
+        $this->assertStringStartsWith('https://demo.trycloudflare.com/', (string) $tunnelVampire['plate']);
+        $this->assertSame(1, $localVampire['count']);
+        $this->assertSame(0, $tunnelVampire['count']);
     }
 }
