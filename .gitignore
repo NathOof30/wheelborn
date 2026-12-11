@@ -44,4 +44,14 @@ Thumbs.db
 _ide_helper.php
 Homestead.json
 Homestead.yaml
+
+# --- Documentation interne et configuration IA ---
+/docs/
+/tickets/
+/tickets.md
+/.agents/
+/AGENTS.md
+/CLAUDE.md
+/skills-lock.json
+
 wheelborn-reste-a-faire.md
