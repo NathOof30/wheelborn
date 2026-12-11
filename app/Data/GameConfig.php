@@ -14,7 +14,7 @@ class GameConfig
     {
         return [
             'max' => 10,
-            'regen_interval_seconds' => 120, // 2 minutes : pas de boutique, on ne fait pas attendre le joueur
+            'regen_interval_seconds' => 120, // 2 minutes
             'starter_charges' => 10,
         ];
     }
